@@ -93,8 +93,7 @@
     moveMenuItem,
     normalizeMenuConfig,
   } from "./menu-drag.js"
-
-  const NAVIGATION_REFRESH_EVENT = "navigation-refresh"
+  import { NAVIGATION_REFRESH_EVENT } from "#lib/hooks/use-navigation.svelte.js"
 
   type DeleteTarget =
     | { type: "group"; id: string; name: string }
