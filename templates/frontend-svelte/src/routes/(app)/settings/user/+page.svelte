@@ -111,6 +111,7 @@
   onMount(async () => {
     const res = await getRoles({ pageSize: 100 })
     if (res.code === 0) roles = res.data.list
+    else toast.error(res.message || $t("common.loadFailed"))
   })
 
   let editOpen = $state(false)

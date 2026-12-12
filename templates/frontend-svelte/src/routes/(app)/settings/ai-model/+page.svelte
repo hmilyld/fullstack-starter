@@ -158,6 +158,7 @@
   onMount(async () => {
     const res = await getActiveAiModelPresets()
     if (res.code === 0) presets = res.data
+    else toast.error(res.message || $t("common.loadFailed"))
   })
 
   let editOpen = $state(false)
