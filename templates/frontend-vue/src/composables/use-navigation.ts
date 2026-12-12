@@ -28,6 +28,13 @@ async function load(force = false): Promise<void> {
   return inflight
 }
 
+/** 退出登录时清空导航缓存，避免下一位用户看到上一位用户的菜单 */
+export function resetNavigation() {
+  groups.value = []
+  loaded.value = false
+  inflight = null
+}
+
 /** 侧边栏与命令面板共用的导航数据 */
 export function useNavigation() {
   return {

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
+import { resetNavigation } from "@/composables/use-navigation"
 import type { AuthUser } from "@/types/auth"
 
 function loadUser(): AuthUser | null {
@@ -43,6 +44,7 @@ export const useAuthStore = defineStore("auth", () => {
   function logout() {
     localStorage.removeItem("token")
     localStorage.removeItem("user")
+    resetNavigation()
     token.value = null
     user.value = null
   }

@@ -26,6 +26,12 @@ async function loadNavigation(force = false): Promise<NavigationGroup[]> {
   return inflight
 }
 
+/** 退出登录时清空导航缓存，避免下一位用户看到上一位用户的菜单 */
+export function resetNavigation() {
+  cache = null
+  inflight = null
+}
+
 /** 侧边栏与命令面板共用同一份导航数据，避免重复请求 */
 export function useNavigation() {
   const [groups, setGroups] = React.useState<NavigationGroup[]>(cache ?? [])
