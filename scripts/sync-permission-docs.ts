@@ -17,7 +17,7 @@
 
 import fs from 'fs-extra';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,7 +48,7 @@ interface Catalog {
 }
 
 /** 英文文档里的权限名称。中文名以 catalog 为准，这里只是文档翻译。 */
-const EN_NAMES: Record<string, string> = {
+export const EN_NAMES: Record<string, string> = {
   dashboard: 'Dashboard',
   users: 'User Management',
   roles: 'Role Management',
@@ -132,7 +132,7 @@ export function parseJavaCatalog(source: string): Catalog {
   };
 }
 
-function assertCatalogsMatch(py: Catalog, java: Catalog): void {
+export function assertCatalogsMatch(py: Catalog, java: Catalog): void {
   const key = (item: PermissionItem) =>
     `${item.code}|${item.name}|${item.type}|${item.parent ?? ''}`;
   const pySet = new Set([...py.menu, ...py.operations].map(key));
@@ -228,6 +228,14 @@ async function main(): Promise<void> {
     `权限目录一致（${pyCatalog.menu.length} 菜单 + ${pyCatalog.operations.length} 操作 = ${total}）`
   );
 
+  // 新增权限码必须补英文名，否则英文文档会退回中文
+  const missingEnglish = [...pyCatalog.menu, ...pyCatalog.operations]
+    .filter((item) => !EN_NAMES[item.code])
+    .map((item) => item.code);
+  if (missingEnglish.length > 0) {
+    throw new Error(`英文名称缺失: ${missingEnglish.join(', ')}（补到 EN_NAMES 后重跑）`);
+  }
+
   // CI 只校验两栈目录一致：文档站是独立仓库，不一定与脚手架同目录
   if (catalogOnly) return;
 
@@ -264,4 +272,7 @@ async function main(): Promise<void> {
   if (changed === 0) console.log('文档已是最新');
 }
 
-await main();
+// 被测试 import 时不要执行 main
+const isDirectRun =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isDirectRun) await main();
