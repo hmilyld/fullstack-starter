@@ -38,7 +38,11 @@ import { useAuth } from "@/lib/auth-context"
 import { translate } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { AuditLog } from "@/types/audit-log"
-import type { ActivityItem, DashboardStats, TrendPoint } from "@/types/dashboard"
+import type {
+  ActivityItem,
+  DashboardStats,
+  TrendPoint,
+} from "@/types/dashboard"
 
 const QUICK_LINKS = [
   {

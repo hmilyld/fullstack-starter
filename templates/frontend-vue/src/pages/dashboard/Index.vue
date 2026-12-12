@@ -37,7 +37,11 @@ import { getDashboardActivity, getDashboardStats } from "@/api/dashboard"
 import { useAuthStore } from "@/stores/auth"
 import { cn } from "@/lib/utils"
 import type { AuditLog } from "@/types/audit-log"
-import type { ActivityItem, DashboardStats, TrendPoint } from "@/types/dashboard"
+import type {
+  ActivityItem,
+  DashboardStats,
+  TrendPoint,
+} from "@/types/dashboard"
 
 const QUICK_LINKS = [
   { href: "/settings/user", key: "users", icon: Users, permission: "users" },
