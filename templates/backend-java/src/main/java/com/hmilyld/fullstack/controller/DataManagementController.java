@@ -6,11 +6,12 @@ import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.i18n.MessageResolver;
 import com.hmilyld.fullstack.data.DataImportExecutor;
 import com.hmilyld.fullstack.data.DataOperationState;
+import com.hmilyld.fullstack.dto.DataImportJobResponse;
+import com.hmilyld.fullstack.dto.DataImportStatusResponse;
 import com.hmilyld.fullstack.service.DataManagementService;
 import jakarta.annotation.PostConstruct;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -59,7 +60,7 @@ public class DataManagementController {
   @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @ResponseStatus(org.springframework.http.HttpStatus.ACCEPTED)
   @SaCheckPermission("data_management.import")
-  public ApiResponse<Map<String, Object>> importData(
+  public ApiResponse<DataImportJobResponse> importData(
       @RequestPart("file") MultipartFile file, @RequestParam("password") String password)
       throws Exception {
     Long ownerId = Long.parseLong(StpUtil.getLoginId().toString());
@@ -101,24 +102,15 @@ public class DataManagementController {
           }
         });
 
-    return ApiResponse.success(
-        Map.of("jobId", job.id(), "jobToken", job.token(), "status", job.status()));
+    return ApiResponse.success(new DataImportJobResponse(job.id(), job.token(), job.status()));
   }
 
   @GetMapping("/import/{jobId}")
-  public ApiResponse<Map<String, Object>> importStatus(
+  public ApiResponse<DataImportStatusResponse> importStatus(
       @PathVariable String jobId, @RequestHeader("X-Import-Job-Token") String jobToken) {
     DataOperationState.ImportJob job = operationState.getJob(jobId, jobToken);
     if (job == null) return ApiResponse.error(messageResolver.localize("导入任务不存在"));
     return ApiResponse.success(
-        Map.of(
-            "id",
-            job.id(),
-            "status",
-            job.status(),
-            "message",
-            job.message(),
-            "progress",
-            job.progress()));
+        new DataImportStatusResponse(job.id(), job.status(), job.message(), job.progress()));
   }
 }

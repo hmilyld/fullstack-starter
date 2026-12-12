@@ -293,9 +293,13 @@ class ContractTest {
                           return;
                         }
                         String ref = schema.path("$ref").asText("");
-                        // 通配符 ApiResponse<?> 会退化成 ApiResponseObject（data 为任意 JSON），
-                        // 与「契约机器可读」相悖，因此也算不合格
-                        if (!ref.contains("ApiResponse") || ref.endsWith("ApiResponseObject")) {
+                        // 通配符 ApiResponse<?> 会退化成 ApiResponseObject，Map 信封会退化成
+                        // ApiResponseMapObject（data 为任意 JSON），两者都与「契约机器可读」相悖
+                        boolean untyped =
+                            !ref.contains("ApiResponse")
+                                || ref.endsWith("ApiResponseObject")
+                                || ref.contains("MapObject");
+                        if (untyped) {
                           problems.add(method.toUpperCase() + " " + path + ": 未使用具体信封类型 -> " + ref);
                         }
                       });

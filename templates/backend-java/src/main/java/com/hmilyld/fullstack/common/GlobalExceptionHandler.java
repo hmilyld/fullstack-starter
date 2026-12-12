@@ -9,9 +9,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * 全局异常映射，与 Python 侧 {@code app/core/exceptions.py} 一一对应。
@@ -61,6 +64,28 @@ public class GlobalExceptionHandler {
                         f.getDefaultMessage() != null ? f.getDefaultMessage() : f.getField()))
             .collect(Collectors.joining("; "));
     return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(ApiResponse.error(msg));
+  }
+
+  /** 请求体无法解析（畸形 JSON 等）：与 Python 一致返回 422。 */
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ApiResponse<?>> handleUnreadable(HttpMessageNotReadableException e) {
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+        .body(ApiResponse.error(messageResolver.localize("请求参数校验失败")));
+  }
+
+  /** 路径/查询参数类型不匹配（如 ?page=abc）：与 Python 一致返回 422。 */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ApiResponse<?>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+        .body(ApiResponse.error(messageResolver.localize("请求参数校验失败")));
+  }
+
+  /** 缺少必填查询参数：与 Python 一致返回 422。 */
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity<ApiResponse<?>> handleMissingParam(
+      MissingServletRequestParameterException e) {
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+        .body(ApiResponse.error(messageResolver.localize("请求参数校验失败")));
   }
 
   /** 业务失败：HTTP 200 + code -1，data 为 null。 */

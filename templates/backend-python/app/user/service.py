@@ -16,6 +16,7 @@ from app.core.exceptions import (
 )
 from app.core.pagination import Pagination
 from app.core.security import hash_password, verify_password
+from app.role.models import Role
 from app.user.models import User
 from app.user.schemas import (
     BatchRoleUpdateRequest,
@@ -69,6 +70,12 @@ async def get_user_by_username(db: AsyncSession, username: str) -> User | None:
 
 async def get_user_by_email(db: AsyncSession, email: str) -> User | None:
     return (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+
+
+async def require_role_exists(db: AsyncSession, role_id: str) -> None:
+    """写入 users.role_id 前确认角色存在，避免外键失败变成 500。"""
+    if (await db.execute(select(Role.id).where(Role.id == role_id))).scalar_one_or_none() is None:
+        raise InvalidOperationError("角色不存在")
 
 
 async def count_users_by_role(db: AsyncSession, role_id: str) -> int:
@@ -152,6 +159,7 @@ async def create_user_out(db: AsyncSession, data: UserCreate, actor: PermissionS
     # 创建非默认角色的用户需要角色维护权限，避免 users.create 单独提权
     if data.roleId != DEFAULT_ROLE_ID and "users.assign_role" not in actor:
         raise ForbiddenError()
+    await require_role_exists(db, data.roleId)
     user = await create_user(
         db,
         username=data.username,
@@ -193,6 +201,7 @@ async def update_user_out(
         # 角色变更必须拥有独立的 assign_role 权限
         if "users.assign_role" not in actor_permissions:
             raise ForbiddenError()
+        await require_role_exists(db, changes["roleId"])
     if "roleId" in changes:
         changes["role_id"] = changes.pop("roleId")
     return UserOut.from_orm_model(await update_user(db, user, **changes))
@@ -226,6 +235,7 @@ async def reset_user_password(
 
 
 async def batch_update_role(db: AsyncSession, data: BatchRoleUpdateRequest, actor: User) -> int:
+    await require_role_exists(db, data.roleId)
     applied = 0
     for user_id in data.userIds:
         user = await get_user_by_id(db, user_id)

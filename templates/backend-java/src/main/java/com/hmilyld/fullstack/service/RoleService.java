@@ -1,5 +1,6 @@
 package com.hmilyld.fullstack.service;
 
+import com.hmilyld.fullstack.catalog.PermissionCatalog;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.InvalidOperationException;
 import com.hmilyld.fullstack.common.NotFoundException;
@@ -15,7 +16,9 @@ import com.hmilyld.fullstack.repository.RoleRepository;
 import com.hmilyld.fullstack.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,6 +37,21 @@ public class RoleService {
 
   /** 默认角色的兜底值：系统设置未配置或指向不可用角色时使用。 */
   private static final String DEFAULT_ROLE_ID = "user";
+
+  /** 允许写入 role_permissions 的权限码，来自权限目录。 */
+  private static final Set<String> KNOWN_PERMISSION_CODES =
+      PermissionCatalog.ALL_PERMISSIONS.stream()
+          .map(PermissionCatalog.PermissionItem::code)
+          .collect(Collectors.toUnmodifiableSet());
+
+  /** 拒绝目录里不存在的权限码，避免写入悬空授权。 */
+  private void validatePermissions(List<String> codes) {
+    for (String code : codes) {
+      if (!KNOWN_PERMISSION_CODES.contains(code)) {
+        throw new InvalidOperationException("权限不存在");
+      }
+    }
+  }
 
   public ApiResponse<PageResult<RoleResponse>> getRoles(String search, int page, int pageSize) {
     page = Math.max(1, page);
@@ -61,13 +79,14 @@ public class RoleService {
   @Transactional
   public ApiResponse<RoleResponse> createRole(RoleCreateRequest req) {
     Role role = new Role();
-    role.setId(UUID.randomUUID().toString().substring(0, 8));
+    role.setId(UUID.randomUUID().toString());
     role.setName(req.getName());
     role.setDescription(req.getDescription() != null ? req.getDescription() : "");
     role.setPreset(false);
     roleRepository.save(role);
 
     List<String> permissions = req.getPermissions() != null ? req.getPermissions() : List.of();
+    validatePermissions(permissions);
     for (String permCode : permissions) {
       RolePermission rp = new RolePermission();
       rp.setRoleId(role.getId());
@@ -93,6 +112,7 @@ public class RoleService {
     roleRepository.save(role);
 
     if (req.getPermissions() != null) {
+      validatePermissions(req.getPermissions());
       rolePermissionRepository.deleteByRoleId(id);
       for (String permCode : req.getPermissions()) {
         RolePermission rp = new RolePermission();

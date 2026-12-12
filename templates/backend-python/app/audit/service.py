@@ -3,6 +3,7 @@
 审计写入必须独立于业务事务，且失败不影响业务响应。
 """
 
+import logging
 from datetime import datetime
 
 from sqlalchemy import func, select
@@ -13,6 +14,8 @@ from app.audit.schemas import AuditLogOut
 from app.core.database import async_session
 from app.core.pagination import Pagination
 from app.user.models import User
+
+logger = logging.getLogger(__name__)
 
 
 async def get_audit_logs(
@@ -112,4 +115,5 @@ async def record(
             )
             await session.commit()
     except Exception:
-        pass
+        # 审计失败不能影响业务响应，但必须留下线索
+        logger.exception("写入审计日志失败: action=%s user_id=%s", action, user_id)
