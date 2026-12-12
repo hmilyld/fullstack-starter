@@ -1,6 +1,7 @@
 import fs from 'fs-extra';
 import path from 'path';
 
+import { API_ENDPOINTS } from '../generated/api-table.js';
 import type { BackendType, FrontendType } from '../types.js';
 
 // ── README.md ─────────────────────────────────────────────
@@ -87,6 +88,15 @@ services:
 修改后重新创建容器：\`docker compose up -d\`（\`restart\` 不会重新读取环境变量）。
 
 `;
+
+  // 接口表由 scripts/sync-api-docs.ts 从契约生成；Java 的登出允许未登录调用
+  const apiTable = API_ENDPOINTS.map((endpoint) => {
+    const auth =
+      endpoint.path === '/api/auth/logout' && backend === 'java'
+        ? '否（未登录调用也返回成功）'
+        : endpoint.auth;
+    return `| ${endpoint.method} | ${endpoint.path} | ${endpoint.description} | ${auth} |`;
+  }).join('\n');
 
   const content = `# ${projectName}
 
@@ -186,45 +196,7 @@ ${projectName}/
 
 | 方法 | 路径 | 说明 | 认证 |
 |------|------|------|------|
-| POST | /api/auth/login | 登录 | 否 |
-| POST | /api/auth/register | 注册 | 否 |
-${backend === 'python' ? '| POST | /api/auth/logout | 登出 | 是 |' : '| POST | /api/auth/logout | 登出 | 否（未登录调用也返回成功） |'}
-| GET | /api/users | 用户列表 | 是(users) |
-| GET | /api/users/:id | 用户详情 | 是(users) |
-| POST | /api/users | 创建用户 | 是(users.create) |
-| PUT | /api/users/:id | 更新用户 | 是(users.edit) |
-| DELETE | /api/users/:id | 删除用户 | 是(users.delete) |
-| PUT | /api/users/:id/reset-password | 重置密码 | 是(users.edit) |
-| POST | /api/users/batch-role | 批量设置角色 | 是(users.edit 或 users.assign_role) |
-| PUT | /api/users/me | 修改个人资料 | 是 |
-| PUT | /api/users/me/password | 修改密码 | 是 |
-| GET | /api/roles | 角色列表 | 是(roles) |
-| POST | /api/roles | 创建角色 | 是(roles.create) |
-| PUT | /api/roles/:id | 更新角色 | 是(roles.edit) |
-| DELETE | /api/roles/:id | 删除角色 | 是(roles.delete) |
-| GET | /api/permissions | 权限列表 | 是(permissions) |
-| POST | /api/permissions | 创建操作权限 | 是(permissions.create) |
-| PUT | /api/permissions/:code | 更新操作权限 | 是(permissions.edit) |
-| DELETE | /api/permissions/:code | 删除操作权限 | 是(permissions.delete) |
-| GET | /api/menus/navigation | 当前用户动态菜单 | 是 |
-| GET | /api/menus | 菜单配置（含操作权限） | 是(menus 或 permissions) |
-| POST | /api/menus/groups | 创建菜单分组 | 是(menus.create) |
-| PUT | /api/menus/groups/:id | 更新菜单分组 | 是(menus.edit) |
-| DELETE | /api/menus/groups/:id | 删除菜单分组 | 是(menus.delete) |
-| POST | /api/menus/items | 创建菜单项 | 是(menus.create) |
-| PUT | /api/menus/items/:code | 更新菜单项（含显示/隐藏） | 是(menus.edit) |
-| DELETE | /api/menus/items/:code | 删除菜单项及其操作权限 | 是(menus.delete) |
-| PUT | /api/menus/layout | 保存菜单布局 | 是(menus.reorder) |
-| GET | /api/dashboard/stats | 仪表盘统计 | 是(dashboard) |
-| GET | /api/system/config | 系统配置读取 | 是(settings) |
-| PUT | /api/system/config | 系统配置更新 | 是(settings.edit) |
-| GET | /api/public/config | 公开配置 | 否 |
-| GET | /api/ai-models | AI 模型列表 | 是(ai_models) |
-| GET | /api/ai-models/presets | AI 预设列表 | 是(ai_models) |
-| GET | /api/audit-logs | 审计日志列表 | 是(audit_logs) |
-| POST | /api/data/export | 导出完整数据 | 是(data_management.export) |
-| POST | /api/data/import | 创建完整导入任务 | 是(data_management.import) |
-| GET | /api/data/import/:id | 查询导入状态 | 一次性任务令牌 |
+${apiTable}
 
 > 注：创建/更新/删除 \`menu\` 类型权限会被拒绝，菜单权限请通过「菜单与权限」接口维护。\`menu_items.hidden\` 只控制侧边栏显示，不改变权限。
 
