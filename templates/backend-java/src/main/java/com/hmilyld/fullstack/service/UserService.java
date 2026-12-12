@@ -116,6 +116,25 @@ public class UserService {
       user.setRoleId(req.getRoleId());
     }
 
+    if (req.getUsername() != null && !req.getUsername().equals(user.getUsername())) {
+      userRepository
+          .findByUsername(req.getUsername())
+          .filter(existing -> !existing.getId().equals(user.getId()))
+          .ifPresent(
+              existing -> {
+                throw new ConflictException("用户名已存在");
+              });
+    }
+    if (req.getEmail() != null && !req.getEmail().equals(user.getEmail())) {
+      userRepository
+          .findByEmail(req.getEmail())
+          .filter(existing -> !existing.getId().equals(user.getId()))
+          .ifPresent(
+              existing -> {
+                throw new ConflictException("邮箱已被注册");
+              });
+    }
+
     if (req.getUsername() != null) user.setUsername(req.getUsername());
     if (req.getName() != null) user.setName(req.getName());
     if (req.getEmail() != null) user.setEmail(req.getEmail());

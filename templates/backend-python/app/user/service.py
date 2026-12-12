@@ -178,6 +178,12 @@ async def update_user_out(
         raise ForbiddenError()
 
     changes = data.model_dump(exclude_unset=True)
+    if "username" in changes and changes["username"] != user.username:
+        if await get_user_by_username(db, changes["username"]):
+            raise ConflictError("用户名已存在")
+    if "email" in changes and changes["email"] != user.email:
+        if await get_user_by_email(db, changes["email"]):
+            raise ConflictError("邮箱已被注册")
     role_changed = "roleId" in changes and changes["roleId"] != user.role_id
     if role_changed:
         if user.id == actor.id:

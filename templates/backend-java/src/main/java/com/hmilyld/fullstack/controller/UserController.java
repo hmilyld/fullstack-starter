@@ -51,7 +51,7 @@ public class UserController {
       value = {"users.edit", "users.assign_role"},
       mode = SaMode.OR)
   public ApiResponse<UserResponse> updateUser(
-      @PathVariable Long id, @RequestBody UserUpdateRequest req) {
+      @PathVariable Long id, @RequestBody @Valid UserUpdateRequest req) {
     return userService.updateUser(id, req);
   }
 

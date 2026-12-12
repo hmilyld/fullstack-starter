@@ -1,6 +1,8 @@
 import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as package_version
 from pathlib import Path
 
 from alembic import command
@@ -46,6 +48,14 @@ settings = get_settings()
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _app_version() -> str:
+    """版本只从安装元数据读取，避免与 pyproject.toml 各写一份。"""
+    try:
+        return package_version("backend")
+    except PackageNotFoundError:
+        return "0.0.0"
+
+
 def run_migrations() -> None:
     """启动时把数据库升到最新版本。结构变更只通过 Alembic 迁移进行。"""
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
@@ -73,7 +83,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(
     title="管理系统 API",
-    version="1.0.0",
+    version=_app_version(),
     lifespan=lifespan,
 )
 
