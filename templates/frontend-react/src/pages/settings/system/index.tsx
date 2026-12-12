@@ -156,7 +156,7 @@ export function SystemPage() {
         setConfig(res.data)
         setSavedConfig(res.data)
         setSmtpPort(String(res.data.smtpPort ?? ""))
-      } else if (res.message !== "请求已取消") {
+      } else if (res.message !== translate("errors.requestCancelled")) {
         appToast.error(res.message || translate("systemPage.loadFailed"))
       }
       setLoading(false)

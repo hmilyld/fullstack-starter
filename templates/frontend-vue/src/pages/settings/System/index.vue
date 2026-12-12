@@ -42,7 +42,7 @@ import { getSystemConfig, testEmail, updateSystemConfig } from "@/api/system"
 import { useSiteConfigStore } from "@/stores/site-config"
 import { useToast } from "@/composables/use-toast"
 import type { SystemConfig } from "@/types/system"
-import type { Locale } from "@/lib/i18n"
+import { translate, type Locale } from "@/lib/i18n"
 import { translateOr } from "@/lib/label"
 
 type SaveKey = "site" | "maintenance" | "registration" | "default" | "smtp"
@@ -99,7 +99,7 @@ onMounted(async () => {
     config.value = { ...res.data }
     savedConfig.value = { ...res.data }
     smtpPort.value = String(res.data.smtpPort ?? "")
-  } else if (res.message !== "请求已取消") {
+  } else if (res.message !== translate("errors.requestCancelled")) {
     toast.error(res.message || t("systemPage.loadFailed"))
   }
   loading.value = false
