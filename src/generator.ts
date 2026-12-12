@@ -76,6 +76,15 @@ async function copyTemplate(templateName: string, destination: string): Promise<
       ]);
       if (segments.some((segment) => ignored.has(segment))) return false;
       if (src.endsWith('.pyc')) return false;
+      // 本地 .env 可能含真实密钥，绝不能进入用户项目；.env.example 是模板，保留
+      if (
+        segments.some(
+          (segment) =>
+            segment === '.env' || (segment.startsWith('.env.') && !segment.endsWith('.example'))
+        )
+      ) {
+        return false;
+      }
       // 本地运行模板产生的构建/调试产物，绝不能进入用户项目
       if (segments.some((segment) => segment.endsWith('.egg-info'))) return false;
       // 模板根目录下的本地 SQLite 调试库（如运行后端时生成的 probe.db / app.db）

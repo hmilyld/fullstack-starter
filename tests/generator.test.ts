@@ -150,6 +150,8 @@ for (const { frontend, backend } of combos) {
         'backend/target',
         'backend/.venv',
         'backend/__pycache__',
+        // A local .env holds real secrets (JWT_SECRET_KEY); only .env.example ships.
+        'backend/.env',
       ]) {
         assert.equal(
           await fs.pathExists(path.join(projectPath, artifact)),
@@ -165,6 +167,14 @@ for (const { frontend, backend } of combos) {
         dataFiles.filter((name) => name.endsWith('.db') || name.endsWith('.sqlite3')),
         []
       );
+
+      // The shipped env template is kept; the local secret-bearing .env is not.
+      if (backend === 'python') {
+        assert.ok(
+          await fs.pathExists(path.join(projectPath, 'backend', '.env.example')),
+          'backend/.env.example is missing'
+        );
+      }
     });
   });
 }
