@@ -92,6 +92,7 @@ import { translate } from "@/lib/i18n"
 import { appToast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { NAVIGATION_REFRESH_EVENT } from "@/hooks/use-navigation"
 import { MenuTreeTable } from "@/pages/settings/menu/MenuTreeTable"
 import type {
   MenuConfig,
@@ -99,8 +100,6 @@ import type {
   MenuItem,
   MenuOperation,
 } from "@/types/menu"
-
-const NAVIGATION_REFRESH_EVENT = "navigation-refresh"
 
 /** 内置菜单/分组使用导航目录中的翻译，自定义名称保持后端数据 */
 function useMenuLabel() {

@@ -776,7 +776,8 @@ async function initGit(projectPath: string): Promise<void> {
     execSync('git init', { cwd: projectPath, stdio: 'ignore' });
     execSync('git add .', { cwd: projectPath, stdio: 'ignore' });
     execSync('git commit -m "初始提交"', { cwd: projectPath, stdio: 'ignore' });
-  } catch {
-    // Git 初始化失败不影响项目生成
+  } catch (error) {
+    // Git 初始化失败不影响项目生成，但保留线索便于排查
+    console.debug('git init skipped:', error instanceof Error ? error.message : error);
   }
 }

@@ -10,3 +10,10 @@ export type ActivityItem = {
   action: string
   time: string
 }
+
+export type TrendPoint = {
+  label: string
+  success: number
+  failed: number
+  total: number
+}

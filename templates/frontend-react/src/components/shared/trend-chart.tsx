@@ -1,12 +1,7 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
-export type TrendPoint = {
-  label: string
-  success: number
-  failed: number
-  total: number
-}
+import type { TrendPoint } from "@/types/dashboard"
 
 /**
  * 近 7 天操作趋势：自绘 SVG 面积图，无第三方图表依赖。

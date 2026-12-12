@@ -10,7 +10,7 @@
  * 而不是等到运行时才发现。
  *
  * 用法：
- *   node dist/scripts/sync-permission-docs.js [--check]
+ *   tsx scripts/sync-permission-docs.ts [--check]
  *
  * --check 只校验不写文件，供 CI 使用。
  */

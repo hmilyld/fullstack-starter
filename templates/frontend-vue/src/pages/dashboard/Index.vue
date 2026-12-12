@@ -37,7 +37,7 @@ import { getDashboardActivity, getDashboardStats } from "@/api/dashboard"
 import { useAuthStore } from "@/stores/auth"
 import { cn } from "@/lib/utils"
 import type { AuditLog } from "@/types/audit-log"
-import type { ActivityItem, DashboardStats } from "@/types/dashboard"
+import type { ActivityItem, DashboardStats, TrendPoint } from "@/types/dashboard"
 
 const QUICK_LINKS = [
   { href: "/settings/user", key: "users", icon: Users, permission: "users" },
@@ -60,13 +60,6 @@ const QUICK_LINKS = [
     permission: "data_management.export",
   },
 ] as const
-
-type TrendPoint = {
-  label: string
-  success: number
-  failed: number
-  total: number
-}
 
 const { t, locale } = useI18n()
 const auth = useAuthStore()

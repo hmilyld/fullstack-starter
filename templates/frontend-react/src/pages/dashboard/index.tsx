@@ -38,7 +38,7 @@ import { useAuth } from "@/lib/auth-context"
 import { translate } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { AuditLog } from "@/types/audit-log"
-import type { ActivityItem, DashboardStats } from "@/types/dashboard"
+import type { ActivityItem, DashboardStats, TrendPoint } from "@/types/dashboard"
 
 const QUICK_LINKS = [
   {
@@ -70,13 +70,6 @@ const QUICK_LINKS = [
     permission: "data_management.export",
   },
 ]
-
-type TrendPoint = {
-  label: string
-  success: number
-  failed: number
-  total: number
-}
 
 function startOfDay(date: Date) {
   const next = new Date(date)
