@@ -40,8 +40,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # 安装后端依赖：以 uv.lock 为唯一来源，锁定版本，不做重新解析
 WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
+# uv 固定版本，避免同一 Dockerfile 在不同时间构建出不同解析结果
+ARG UV_VERSION=0.12.16
 RUN pip install --no-cache-dir --upgrade pip && \\
-    pip install --no-cache-dir uv
+    pip install --no-cache-dir "uv==\${UV_VERSION}"
 COPY backend/ .
 RUN cd /app && uv export --frozen --no-dev --no-emit-project \\
       --format requirements-txt -o /tmp/requirements.lock && \\
