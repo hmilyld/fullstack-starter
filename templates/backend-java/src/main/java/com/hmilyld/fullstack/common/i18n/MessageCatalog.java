@@ -26,6 +26,7 @@ final class MessageCatalog {
           Map.entry("登录状态已失效，请重新登录", "Your session has expired. Please sign in again."),
           // 通用错误
           Map.entry("服务器内部错误", "Internal server error."),
+          Map.entry("请求参数校验失败", "Request validation failed."),
           Map.entry("系统正在导入数据，请稍后重试", "Data import is in progress. Please try again later."),
           Map.entry("数据操作正在进行，请稍后重试", "A data operation is in progress. Please try again later."),
           // 登录 / 注册
