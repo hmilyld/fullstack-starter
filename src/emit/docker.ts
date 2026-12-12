@@ -152,8 +152,29 @@ mkdir -p /app/data
 
 # 启动后端（后台）
 java -jar /app/app.jar &
-# 启动 Nginx（前台）
-nginx -g "daemon off;"
+BACKEND_PID=$!
+
+# 启动 Nginx（后台）
+nginx -g "daemon off;" &
+NGINX_PID=$!
+
+# 任一进程退出就停掉另一个：否则后端崩了 Nginx 仍在对外提供页面，接口全部 502，
+# 从外部看就像"卡住不动"。ash 没有可移植的 wait -n，因此用轮询看护进程。
+(
+  while kill -0 "$BACKEND_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
+    sleep 1
+  done
+  kill -TERM "$BACKEND_PID" "$NGINX_PID" 2>/dev/null || true
+) &
+WATCHDOG_PID=$!
+
+# 容器停止时把信号转给两个子进程，避免 java 被直接 SIGKILL
+trap 'kill -TERM "$BACKEND_PID" "$NGINX_PID" "$WATCHDOG_PID" 2>/dev/null || true; exit 0' TERM INT
+
+STATUS=0
+wait "$BACKEND_PID" || STATUS=$?
+wait "$NGINX_PID" || STATUS=$?
+exit "$STATUS"
 STARTUP
 
 CMD ["/app/startup.sh"]
