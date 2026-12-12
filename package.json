@@ -60,6 +60,7 @@
     "sync:permissions:check": "tsx scripts/sync-permission-docs.ts --check",
     "sync:permissions:catalog": "tsx scripts/sync-permission-docs.ts --catalog-only",
     "sync:design:check": "tsx scripts/check-design-sync.ts",
+    "sync:locales:check": "tsx scripts/check-locales.ts",
     "changelog:show": "tsx scripts/changelog.ts",
     "changelog:check": "tsx scripts/changelog.ts --check",
     "prepublishOnly": "npm run build && npm test && npm run sync:version:check && npm run changelog:check"

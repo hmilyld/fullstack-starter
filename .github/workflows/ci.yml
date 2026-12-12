@@ -56,6 +56,9 @@ jobs:
       - name: Verify design spec matches templates
         run: pnpm run sync:design:check
 
+      - name: Verify locale keys match across templates
+        run: pnpm run sync:locales:check
+
       - name: Verify version consistency
         run: pnpm run sync:version:check
 
