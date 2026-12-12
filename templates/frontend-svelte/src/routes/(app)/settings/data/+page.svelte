@@ -97,9 +97,13 @@
   async function copyPassword() {
     const current = exportResult
     if (!current) return
-    await navigator.clipboard.writeText(current.password)
-    passwordCopied = true
-    toast.success($t("dataPage.exportDialog.copied"))
+    try {
+      await navigator.clipboard.writeText(current.password)
+      passwordCopied = true
+      toast.success($t("dataPage.exportDialog.copied"))
+    } catch {
+      toast.error($t("dataPage.exportDialog.copyFailed"))
+    }
   }
 
   function closeExport() {

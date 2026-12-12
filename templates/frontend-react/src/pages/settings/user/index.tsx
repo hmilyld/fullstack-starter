@@ -370,8 +370,12 @@ export function UsersPage() {
   }
 
   async function copyPassword() {
-    await navigator.clipboard.writeText(newPassword)
-    appToast.success(t("users.toasts.passwordCopied"))
+    try {
+      await navigator.clipboard.writeText(newPassword)
+      appToast.success(t("users.toasts.passwordCopied"))
+    } catch {
+      appToast.error(t("users.toasts.copyFailed"))
+    }
   }
 
   function buildUserActions(user: User): RowAction[] {

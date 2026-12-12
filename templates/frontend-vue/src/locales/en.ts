@@ -719,6 +719,7 @@ const en = {
       password: "Archive password",
       copyAria: "Copy archive password",
       copied: "Password copied",
+      copyFailed: "Copy failed. Copy it manually.",
       saved: "I've saved it",
     },
     importDialog: {

@@ -659,6 +659,7 @@ const zhCN = {
       password: "压缩密码",
       copyAria: "复制压缩密码",
       copied: "密码已复制",
+      copyFailed: "复制失败，请手动复制",
       saved: "我已保存",
     },
     importDialog: {
