@@ -27,6 +27,18 @@ PENDING_REVIEW_ROLE_ID = "pending_review"
 _rate_limit_store: dict[str, list[float]] = {}
 RATE_LIMIT_MAX = 5
 RATE_LIMIT_WINDOW = 60  # 秒
+# 超过这个数量时清理过期 key，避免被大量 IP 撞库时字典无限增长
+_RATE_LIMIT_PRUNE_THRESHOLD = 1000
+
+
+def _prune_rate_limit_store(now: float) -> None:
+    expired = [
+        key
+        for key, stamps in _rate_limit_store.items()
+        if not any(now - stamp < RATE_LIMIT_WINDOW for stamp in stamps)
+    ]
+    for key in expired:
+        _rate_limit_store.pop(key, None)
 
 
 def is_rate_limited(key: str) -> bool:
@@ -38,6 +50,8 @@ def is_rate_limited(key: str) -> bool:
         return True
     recent.append(now)
     _rate_limit_store[key] = recent
+    if len(_rate_limit_store) > _RATE_LIMIT_PRUNE_THRESHOLD:
+        _prune_rate_limit_store(now)
     return False
 
 

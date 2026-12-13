@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from importlib.metadata import PackageNotFoundError
@@ -45,6 +46,7 @@ from app.system.router import router as system_router
 from app.user.router import router as users_router
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
@@ -78,6 +80,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await init_default_presets(session)
             await session.commit()
         except IntegrityError:
+            logger.exception("启动种子/目录同步失败，服务继续启动")
             await session.rollback()
     yield
 
@@ -195,6 +198,7 @@ async def http_exception_handler(
 async def unhandled_exception_handler(
     request: Request, exc: Exception
 ) -> JSONResponse:
+    logger.exception("未处理异常: %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
         content=ApiResponse(
