@@ -37,7 +37,7 @@ public class DataManagementController {
   @PostMapping("/export")
   @SaCheckPermission("data_management.export")
   public ResponseEntity<FileSystemResource> exportData() throws Exception {
-    DataManagementService.ExportResult result = dataManagementService.createExport();
+    var result = dataManagementService.createExport();
     java.util.concurrent.CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.HOURS)
         .execute(
             () -> {

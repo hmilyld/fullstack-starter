@@ -126,7 +126,7 @@ for (const { frontend, backend } of combos) {
             'hmilyld',
             'fullstack',
             'service',
-            'DataManagementService.java'
+            'DataArchiveSupport.java'
           )
         );
         assert.match(service, new RegExp(`APP_VERSION = "${version}"`));
