@@ -95,11 +95,11 @@ test("drags a menu row to reorder", async ({ page }) => {
   await expect(page.getByText("/settings/user")).toBeVisible()
 
   const source = page.getByRole("button", {
-    name: "拖动 用户管理 排序",
+    name: "拖动 菜单与权限 排序",
     exact: true,
   })
   const target = page.getByRole("button", {
-    name: "拖动 菜单与权限 排序",
+    name: "拖动 用户管理 排序",
     exact: true,
   })
   const sourceBox = await source.boundingBox()
@@ -136,11 +136,11 @@ test("drags a menu card on compact viewports", async ({ page }) => {
   await expect(page.getByText("/settings/user")).toBeVisible()
 
   const source = page.getByRole("button", {
-    name: "拖动 用户管理 排序",
+    name: "拖动 菜单与权限 排序",
     exact: true,
   })
   const target = page.getByRole("button", {
-    name: "拖动 菜单与权限 排序",
+    name: "拖动 用户管理 排序",
     exact: true,
   })
   const sourceBox = await source.boundingBox()

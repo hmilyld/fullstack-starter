@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import type { MenuConfig } from "#lib/types/menu.js"
 
-import { moveMenuGroup, moveMenuItem, normalizeMenuConfig } from "./menu-drag"
+import {
+  applyGroupDrop,
+  applyItemDrop,
+  moveMenuGroup,
+  moveMenuItem,
+  normalizeMenuConfig,
+} from "./menu-drag"
 
 function makeConfig(): MenuConfig {
   return {
@@ -122,5 +128,102 @@ describe("menu-drag", () => {
     ])
     expect(next.groups[1].items.map((item) => item.sortOrder)).toEqual([1, 2])
     expect(next.groups.map((group) => group.sortOrder)).toEqual([1, 2, 3])
+  })
+})
+
+describe("applyItemDrop", () => {
+  function configWithItems(): MenuConfig {
+    const config = makeConfig()
+    config.groups[1].items.push({
+      permissionCode: "audit",
+      name: "审计日志",
+      groupId: "management",
+      route: "/settings/audit-log",
+      icon: "scroll",
+      sortOrder: 3,
+      isSystem: true,
+      hidden: false,
+      operations: [],
+    })
+    return config
+  }
+
+  it("drops a downward item before the target", () => {
+    const next = applyItemDrop(
+      configWithItems(),
+      { groupId: "management", permissionCode: "users" },
+      "management",
+      "audit"
+    )
+
+    expect(next.groups[1].items.map((item) => item.permissionCode)).toEqual([
+      "roles",
+      "users",
+      "audit",
+    ])
+  })
+
+  it("drops an upward item before the target", () => {
+    const next = applyItemDrop(
+      configWithItems(),
+      { groupId: "management", permissionCode: "audit" },
+      "management",
+      "users"
+    )
+
+    expect(next.groups[1].items.map((item) => item.permissionCode)).toEqual([
+      "audit",
+      "users",
+      "roles",
+    ])
+  })
+
+  it("keeps the order when dropped onto the next item", () => {
+    const config = configWithItems()
+    const next = applyItemDrop(
+      config,
+      { groupId: "management", permissionCode: "users" },
+      "management",
+      "roles"
+    )
+
+    expect(next.groups[1].items.map((item) => item.permissionCode)).toEqual([
+      "users",
+      "roles",
+      "audit",
+    ])
+  })
+
+  it("appends when dropped on an empty group", () => {
+    const next = applyItemDrop(
+      configWithItems(),
+      { groupId: "management", permissionCode: "users" },
+      "empty",
+      null
+    )
+
+    expect(next.groups[2].items.map((item) => item.permissionCode)).toEqual([
+      "users",
+    ])
+    expect(next.groups[2].items[0].groupId).toBe("empty")
+  })
+})
+
+describe("applyGroupDrop", () => {
+  it("moves a group before the target and renumbers", () => {
+    const next = applyGroupDrop(makeConfig(), "navigation", "empty")
+
+    expect(next.groups.map((group) => group.id)).toEqual([
+      "management",
+      "navigation",
+      "empty",
+    ])
+    expect(next.groups.map((group) => group.sortOrder)).toEqual([1, 2, 3])
+  })
+
+  it("returns the same config when dropped onto itself", () => {
+    const config = makeConfig()
+
+    expect(applyGroupDrop(config, "navigation", "navigation")).toBe(config)
   })
 })

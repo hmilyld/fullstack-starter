@@ -88,6 +88,8 @@
     MenuOperation,
   } from "#lib/types/menu.js"
   import {
+    applyGroupDrop,
+    applyItemDrop,
     cloneMenuConfig,
     moveMenuGroup,
     moveMenuItem,
@@ -428,42 +430,12 @@
     targetCode: string | null
   ) {
     if (!config) return
-    const next = cloneMenuConfig(config)
-    const sourceGroup = next.groups.find((group) => group.id === state.groupId)
-    const targetGroup = next.groups.find((group) => group.id === targetGroupId)
-    if (!sourceGroup || !targetGroup) return
-    const from = sourceGroup.items.findIndex(
-      (item) => item.permissionCode === state.permissionCode
-    )
-    if (from < 0) return
-
-    let to = targetGroup.items.length
-    if (targetCode) {
-      const found = targetGroup.items.findIndex(
-        (item) => item.permissionCode === targetCode
-      )
-      if (found >= 0) to = found
-    }
-
-    const [item] = sourceGroup.items.splice(from, 1)
-    item.groupId = targetGroup.id
-    const insertAt =
-      targetGroup.id === sourceGroup.id
-        ? Math.min(to, targetGroup.items.length)
-        : Math.min(to, targetGroup.items.length)
-    targetGroup.items.splice(insertAt, 0, item)
-    config = normalizeMenuConfig(next)
+    config = applyItemDrop(config, state, targetGroupId, targetCode)
   }
 
   function moveGroupTo(groupId: string, targetGroupId: string) {
     if (!config) return
-    const next = cloneMenuConfig(config)
-    const from = next.groups.findIndex((group) => group.id === groupId)
-    const to = next.groups.findIndex((group) => group.id === targetGroupId)
-    if (from < 0 || to < 0 || from === to) return
-    const [group] = next.groups.splice(from, 1)
-    next.groups.splice(to, 0, group)
-    config = normalizeMenuConfig(next)
+    config = applyGroupDrop(config, groupId, targetGroupId)
   }
 
   function openCreateGroup() {
