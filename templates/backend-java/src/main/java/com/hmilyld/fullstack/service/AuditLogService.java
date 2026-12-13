@@ -1,6 +1,7 @@
 package com.hmilyld.fullstack.service;
 
 import com.hmilyld.fullstack.common.ApiResponse;
+import com.hmilyld.fullstack.common.AuditEvent;
 import com.hmilyld.fullstack.common.PageResult;
 import com.hmilyld.fullstack.dto.AuditLogResponse;
 import com.hmilyld.fullstack.entity.AuditLog;
@@ -13,35 +14,62 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /** 审计日志领域。 */
 @Service
 public class AuditLogService {
 
+  private static final Logger log = LoggerFactory.getLogger(AuditLogService.class);
+
   @Autowired private AuditLogRepository auditLogRepository;
   @Autowired private UserRepository userRepository;
+  @Autowired private ApplicationEventPublisher eventPublisher;
 
-  /** 记录一条审计日志，失败时静默，不影响业务。 */
+  /**
+   * 记录一条审计日志。
+   *
+   * <p>只发布事件：有业务事务时在提交后写入（{@link #onAuditRecorded}），没有事务时立即写入。 这样审计失败不会把业务事务标记成 rollback-only，也不需要
+   * REQUIRES_NEW 的第二个写连接。
+   */
   public void record(
       Long userId, String username, String action, String ip, String status, String detail) {
+    eventPublisher.publishEvent(
+        new AuditEvent(
+            userId,
+            username != null ? username : "",
+            action,
+            ip != null ? ip : "",
+            status != null ? status : "success",
+            detail != null ? detail : ""));
+  }
+
+  /** 事务提交后落库；无事务的调用（如拦截器）立即执行。 */
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+  public void onAuditRecorded(AuditEvent event) {
     try {
-      AuditLog log = new AuditLog();
-      log.setUserId(userId);
-      log.setUsername(username != null ? username : "");
-      log.setAction(action);
-      log.setIp(ip != null ? ip : "");
-      log.setStatus(status != null ? status : "success");
-      log.setDetail(detail != null ? detail : "");
-      log.setCreatedAt(LocalDateTime.now());
-      auditLogRepository.save(log);
-    } catch (Exception e) {
-      // 审计失败不应影响主流程
+      AuditLog entry = new AuditLog();
+      entry.setUserId(event.userId());
+      entry.setUsername(event.username());
+      entry.setAction(event.action());
+      entry.setIp(event.ip());
+      entry.setStatus(event.status());
+      entry.setDetail(event.detail());
+      entry.setCreatedAt(LocalDateTime.now());
+      auditLogRepository.save(entry);
+    } catch (Exception exception) {
+      // 审计失败不应影响主流程，但必须留下线索
+      log.warn("写入审计日志失败: action={} user={}", event.action(), event.userId(), exception);
     }
   }
 

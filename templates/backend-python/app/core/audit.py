@@ -3,10 +3,12 @@
 认证接口（`/api/auth/*`）由业务显式记录，这里按配置排除。
 """
 
+import json
 from typing import Any
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
 
 from app.audit.service import record
 from app.core.config import get_settings
@@ -52,6 +54,36 @@ def _is_excluded(path: str) -> bool:
     return False
 
 
+async def _inspect_json_response(response: Any) -> tuple[Any, int | None]:
+    """读出 JSON 响应体里的 ``code``，并在需要时重建响应。
+
+    业务失败是 200 + ``code: -1``，只看 HTTP 状态会把失败记成成功。
+    只处理写请求的 JSON 响应；文件下载等流式响应原样返回。
+    """
+    content_type = response.headers.get("content-type", "")
+    if not content_type.startswith("application/json"):
+        return response, None
+
+    body = b"".join([chunk async for chunk in response.body_iterator])
+    code: int | None = None
+    try:
+        payload = json.loads(body)
+        if isinstance(payload, dict):
+            code = payload.get("code")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        code = None
+
+    headers = {key: value for key, value in response.headers.items() if key.lower() != "content-length"}
+    rebuilt = Response(
+        content=body,
+        status_code=response.status_code,
+        headers=headers,
+        media_type=response.media_type,
+    )
+    rebuilt.background = response.background
+    return rebuilt, code
+
+
 class AuditMiddleware(BaseHTTPMiddleware):
     """拦截写请求与 403 响应并记录审计日志。"""
 
@@ -66,10 +98,15 @@ class AuditMiddleware(BaseHTTPMiddleware):
         if not path.startswith("/api/") or _is_excluded(path):
             return response
 
+        status = "permission_denied"
+        if not is_denied:
+            response, code = await _inspect_json_response(response)
+            status = "success" if code in (0, None) else "fail"
+
         await record(
             action=f"{request.method} {path}",
             ip=get_client_ip(request),
-            status="permission_denied" if is_denied else "success",
+            status=status,
             user_id=resolve_user_id(request),
         )
         return response
