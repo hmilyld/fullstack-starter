@@ -30,6 +30,9 @@ final class MessageCatalog {
           Map.entry("正在校验并恢复数据", "Validating and restoring data."),
           Map.entry("导入完成，请重新登录", "Import complete. Please sign in again."),
           Map.entry("无法连接到服务器，请检查API地址", "Cannot connect to the server. Check the API URL."),
+          Map.entry(
+              "SMTP连接超时，请检查网络或服务器配置",
+              "SMTP connection timed out. Check the network or server configuration."),
           Map.entry("服务器返回空响应", "The server returned an empty response."),
           Map.entry("系统正在导入数据，请稍后重试", "Data import is in progress. Please try again later."),
           Map.entry("数据操作正在进行，请稍后重试", "A data operation is in progress. Please try again later."),
