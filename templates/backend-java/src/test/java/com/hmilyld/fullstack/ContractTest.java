@@ -82,6 +82,7 @@ class ContractTest {
           "POST /api/system/test-email",
           "GET /api/public/config",
           "GET /api/dashboard/stats",
+          "GET /api/dashboard/trend",
           "GET /api/dashboard/activity",
           "GET /api/ai-models",
           "POST /api/ai-models",
@@ -938,5 +939,16 @@ class ContractTest {
                 adminToken()))
             .get("data");
     assertThat(pending.get("total").asInt()).isZero();
+  }
+
+  @Test
+  @Order(37)
+  void dashboardTrendShape() throws Exception {
+    JsonNode data = json(call(get("/api/dashboard/trend"), adminToken())).get("data");
+    assertThat(data.get("points").size()).isEqualTo(7);
+    JsonNode point = data.get("points").get(0);
+    assertThat(point.has("date")).isTrue();
+    assertThat(point.has("success")).isTrue();
+    assertThat(point.has("failed")).isTrue();
   }
 }

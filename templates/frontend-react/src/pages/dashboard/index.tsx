@@ -32,16 +32,19 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getAuditLogs } from "@/api/audit-log"
-import { getDashboardActivity, getDashboardStats } from "@/api/dashboard"
+import {
+  getDashboardActivity,
+  getDashboardStats,
+  getDashboardTrend,
+} from "@/api/dashboard"
 import { useAuth } from "@/lib/auth-context"
 import { translate } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import type { AuditLog } from "@/types/audit-log"
 import type {
   ActivityItem,
   DashboardStats,
   TrendPoint,
+  TrendPointDto,
 } from "@/types/dashboard"
 
 const QUICK_LINKS = [
@@ -75,45 +78,17 @@ const QUICK_LINKS = [
   },
 ]
 
-function startOfDay(date: Date) {
-  const next = new Date(date)
-  next.setHours(0, 0, 0, 0)
-  return next
-}
-
-function toLocalInput(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, "0")
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-function buildTrend(logs: AuditLog[]): TrendPoint[] {
-  const today = startOfDay(new Date())
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(today)
-    day.setDate(today.getDate() - (6 - index))
-    return day
+/** 服务端已按天聚合；这里只补展示用的 M/D 标签 */
+function buildTrend(points: TrendPointDto[]): TrendPoint[] {
+  return points.map((point) => {
+    const [, month, day] = point.date.split("-")
+    return {
+      label: `${Number(month)}/${Number(day)}`,
+      success: point.success,
+      failed: point.failed,
+      total: point.success + point.failed,
+    }
   })
-
-  const points = days.map((day) => ({
-    label: `${day.getMonth() + 1}/${day.getDate()}`,
-    success: 0,
-    failed: 0,
-    total: 0,
-  }))
-
-  for (const log of logs) {
-    const created = new Date(log.createdAt)
-    if (Number.isNaN(created.getTime())) continue
-    const index = days.findIndex(
-      (day) => day.getTime() === startOfDay(created).getTime()
-    )
-    if (index < 0) continue
-    points[index].total += 1
-    if (log.status === "success") points[index].success += 1
-    else points[index].failed += 1
-  }
-
-  return points
 }
 
 export function DashboardPage() {
@@ -121,7 +96,7 @@ export function DashboardPage() {
   const { hasPermission } = useAuth()
   const [stats, setStats] = React.useState<DashboardStats | null>(null)
   const [activity, setActivity] = React.useState<ActivityItem[]>([])
-  const [logs, setLogs] = React.useState<AuditLog[]>([])
+  const [trendPoints, setTrendPoints] = React.useState<TrendPointDto[]>([])
   const [loading, setLoading] = React.useState(true)
   const [trendLoading, setTrendLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -131,20 +106,15 @@ export function DashboardPage() {
     setLoading(true)
     setError(null)
 
-    const firstDay = startOfDay(new Date())
-    firstDay.setDate(firstDay.getDate() - 6)
-
-    const [statsRes, activityRes, auditRes] = await Promise.all([
+    const [statsRes, activityRes, trendRes] = await Promise.all([
       getDashboardStats(),
       getDashboardActivity(),
-      canReadAudit
-        ? getAuditLogs({ startTime: toLocalInput(firstDay), pageSize: 500 })
-        : Promise.resolve(null),
+      canReadAudit ? getDashboardTrend() : Promise.resolve(null),
     ])
 
     if (statsRes.code === 0) setStats(statsRes.data)
     if (activityRes.code === 0) setActivity(activityRes.data)
-    if (auditRes && auditRes.code === 0) setLogs(auditRes.data.list)
+    if (trendRes && trendRes.code === 0) setTrendPoints(trendRes.data.points)
     if (statsRes.code !== 0 || activityRes.code !== 0) {
       setError(
         statsRes.message ||
@@ -160,7 +130,7 @@ export function DashboardPage() {
     void load()
   }, [load])
 
-  const trend = React.useMemo(() => buildTrend(logs), [logs])
+  const trend = React.useMemo(() => buildTrend(trendPoints), [trendPoints])
   const weekTotal = trend.reduce((sum, point) => sum + point.total, 0)
   const weekSuccess = trend.reduce((sum, point) => sum + point.success, 0)
   const weekFailed = trend.reduce((sum, point) => sum + point.failed, 0)

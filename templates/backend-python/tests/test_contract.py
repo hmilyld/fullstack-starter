@@ -49,6 +49,7 @@ CONTRACT_ENDPOINTS: set[tuple[str, str]] = {
     ("POST", "/api/system/test-email"),
     ("GET", "/api/public/config"),
     ("GET", "/api/dashboard/stats"),
+    ("GET", "/api/dashboard/trend"),
     ("GET", "/api/dashboard/activity"),
     ("GET", "/api/ai-models"),
     ("POST", "/api/ai-models"),

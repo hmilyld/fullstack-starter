@@ -32,15 +32,18 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getAuditLogs } from "@/api/audit-log"
-import { getDashboardActivity, getDashboardStats } from "@/api/dashboard"
+import {
+  getDashboardActivity,
+  getDashboardStats,
+  getDashboardTrend,
+} from "@/api/dashboard"
 import { useAuthStore } from "@/stores/auth"
 import { cn } from "@/lib/utils"
-import type { AuditLog } from "@/types/audit-log"
 import type {
   ActivityItem,
   DashboardStats,
   TrendPoint,
+  TrendPointDto,
 } from "@/types/dashboard"
 
 const QUICK_LINKS = [
@@ -69,55 +72,27 @@ const { t, locale } = useI18n()
 const auth = useAuthStore()
 const stats = ref<DashboardStats | null>(null)
 const activity = ref<ActivityItem[]>([])
-const logs = ref<AuditLog[]>([])
+const trendPoints = ref<TrendPointDto[]>([])
 const loading = ref(true)
 const trendLoading = ref(true)
 const error = ref<string | null>(null)
 
 const canReadAudit = computed(() => auth.hasPermission("audit_logs"))
 
-function startOfDay(date: Date) {
-  const next = new Date(date)
-  next.setHours(0, 0, 0, 0)
-  return next
-}
-
-function toLocalInput(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, "0")
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-function buildTrend(records: AuditLog[]): TrendPoint[] {
-  const today = startOfDay(new Date())
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const day = new Date(today)
-    day.setDate(today.getDate() - (6 - index))
-    return day
+/** 服务端已按天聚合；这里只补展示用的 M/D 标签 */
+function buildTrend(points: TrendPointDto[]): TrendPoint[] {
+  return points.map((point) => {
+    const [, month, day] = point.date.split("-")
+    return {
+      label: `${Number(month)}/${Number(day)}`,
+      success: point.success,
+      failed: point.failed,
+      total: point.success + point.failed,
+    }
   })
-
-  const points = days.map((day) => ({
-    label: `${day.getMonth() + 1}/${day.getDate()}`,
-    success: 0,
-    failed: 0,
-    total: 0,
-  }))
-
-  for (const log of records) {
-    const created = new Date(log.createdAt)
-    if (Number.isNaN(created.getTime())) continue
-    const index = days.findIndex(
-      (day) => day.getTime() === startOfDay(created).getTime()
-    )
-    if (index < 0) continue
-    points[index].total += 1
-    if (log.status === "success") points[index].success += 1
-    else points[index].failed += 1
-  }
-
-  return points
 }
 
-const trend = computed(() => buildTrend(logs.value))
+const trend = computed(() => buildTrend(trendPoints.value))
 const weekTotal = computed(() =>
   trend.value.reduce((sum, point) => sum + point.total, 0)
 )
@@ -173,20 +148,15 @@ async function load() {
   loading.value = true
   error.value = null
 
-  const firstDay = startOfDay(new Date())
-  firstDay.setDate(firstDay.getDate() - 6)
-
-  const [statsRes, activityRes, auditRes] = await Promise.all([
+  const [statsRes, activityRes, trendRes] = await Promise.all([
     getDashboardStats(),
     getDashboardActivity(),
-    canReadAudit.value
-      ? getAuditLogs({ startTime: toLocalInput(firstDay), pageSize: 500 })
-      : Promise.resolve(null),
+    canReadAudit.value ? getDashboardTrend() : Promise.resolve(null),
   ])
 
   if (statsRes.code === 0) stats.value = statsRes.data
   if (activityRes.code === 0) activity.value = activityRes.data
-  if (auditRes && auditRes.code === 0) logs.value = auditRes.data.list
+  if (trendRes && trendRes.code === 0) trendPoints.value = trendRes.data.points
   if (statsRes.code !== 0 || activityRes.code !== 0) {
     error.value =
       statsRes.message || activityRes.message || t("dashboard.loadFailed")

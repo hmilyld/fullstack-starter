@@ -281,6 +281,7 @@ cd <生成的项目>/backend && 启动后端
 | 方法 | 路径 | 说明 | 认证 |
 |------|------|------|------|
 | GET | /api/dashboard/stats | 统计卡片 | 是(dashboard) |
+| GET | /api/dashboard/trend | 近 7 天操作趋势 | 是(dashboard) |
 | GET | /api/dashboard/activity | 近期活动 | 是(dashboard) |
 
 ### 系统设置

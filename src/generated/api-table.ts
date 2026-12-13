@@ -220,6 +220,12 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
   },
   {
     method: 'GET',
+    path: '/api/dashboard/trend',
+    description: '近 7 天操作趋势',
+    auth: '是(dashboard)',
+  },
+  {
+    method: 'GET',
     path: '/api/dashboard/activity',
     description: '近期活动',
     auth: '是(dashboard)',

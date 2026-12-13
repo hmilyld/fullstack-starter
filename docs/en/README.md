@@ -284,6 +284,7 @@ Except for the file download endpoint, every endpoint returns: `{ code: 0, messa
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
 | GET | /api/dashboard/stats | Stat cards | Yes(dashboard) |
+| GET | /api/dashboard/trend | 7-day operation trend | Yes(dashboard) |
 | GET | /api/dashboard/activity | Recent activity | Yes(dashboard) |
 
 ### System Settings

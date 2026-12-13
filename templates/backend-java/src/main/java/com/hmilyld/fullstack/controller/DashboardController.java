@@ -3,6 +3,7 @@ package com.hmilyld.fullstack.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.dto.DashboardStatsResponse;
+import com.hmilyld.fullstack.dto.DashboardTrendResponse;
 import com.hmilyld.fullstack.service.DashboardService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,12 @@ public class DashboardController {
   @SaCheckPermission("dashboard")
   public ApiResponse<DashboardStatsResponse> getStats() {
     return dashboardService.getStats();
+  }
+
+  @GetMapping("/trend")
+  @SaCheckPermission("dashboard")
+  public ApiResponse<DashboardTrendResponse> getTrend() {
+    return dashboardService.getTrend(7);
   }
 
   @GetMapping("/activity")

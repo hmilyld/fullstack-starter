@@ -17,3 +17,14 @@ export type TrendPoint = {
   failed: number
   total: number
 }
+
+/** 服务端聚合的近 N 天趋势（date 为 YYYY-MM-DD） */
+export type TrendPointDto = {
+  date: string
+  success: number
+  failed: number
+}
+
+export type DashboardTrend = {
+  points: TrendPointDto[]
+}

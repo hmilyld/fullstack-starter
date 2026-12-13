@@ -140,6 +140,7 @@ Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字�
 | 方法 | 路径 | 权限 |
 |---|---|---|
 | GET | `/api/dashboard/stats` | `dashboard` |
+| GET | `/api/dashboard/trend` | `dashboard` |
 | GET | `/api/dashboard/activity` | `dashboard` |
 
 ### AI 模型 `/api/ai-models`
