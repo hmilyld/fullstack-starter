@@ -854,3 +854,60 @@ async def test_import_twice_in_a_row(client, admin_headers) -> None:
         )
         assert relogin.json()["code"] == 0
         admin_headers["Authorization"] = f"Bearer {relogin.json()['data']['token']}"
+
+
+# ---------------------------------------------------------------- 写路径
+
+
+async def _create_user(client, admin_headers, prefix: str) -> dict:
+    username = _unique(prefix)
+    response = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": username,
+            "name": "写路径测试",
+            "email": f"{username}@example.com",
+            "roleId": "user",
+            "password": "123456",
+        },
+    )
+    payload = response.json()
+    assert payload["code"] == 0, payload
+    return payload["data"]
+
+
+async def test_reset_password_replaces_the_old_one(client, admin_headers) -> None:
+    user = await _create_user(client, admin_headers, "reset")
+
+    response = await client.put(
+        f"/api/users/{user['id']}/reset-password",
+        headers=admin_headers,
+        json={"newPassword": "new-password-1"},
+    )
+    assert response.status_code == 200
+    assert response.json()["code"] == 0
+
+    old = await client.post(
+        "/api/auth/login", json={"account": user["username"], "password": "123456"}
+    )
+    assert old.json()["code"] == -1
+
+    new = await client.post(
+        "/api/auth/login",
+        json={"account": user["username"], "password": "new-password-1"},
+    )
+    assert new.json()["code"] == 0, new.text
+
+
+async def test_delete_user_blocks_its_login(client, admin_headers) -> None:
+    user = await _create_user(client, admin_headers, "delete")
+
+    response = await client.delete(f"/api/users/{user['id']}", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["code"] == 0
+
+    login = await client.post(
+        "/api/auth/login", json={"account": user["username"], "password": "123456"}
+    )
+    assert login.json()["code"] == -1
