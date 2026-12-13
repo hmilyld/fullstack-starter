@@ -43,20 +43,17 @@ async function withTempProject(
   run: (projectPath: string, tempRoot: string) => Promise<void>
 ): Promise<void> {
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'fullstack-generator-'));
-  const originalCwd = process.cwd();
   try {
-    process.chdir(tempRoot);
     await run(path.join(tempRoot, 'demo-app'), tempRoot);
   } finally {
-    process.chdir(originalCwd);
     await fs.remove(tempRoot);
   }
 }
 
 for (const { frontend, backend } of combos) {
   test(`generates ${frontend} + ${backend}`, async () => {
-    await withTempProject(async (projectPath) => {
-      await generateProject('demo-app', frontend, backend);
+    await withTempProject(async (projectPath, tempRoot) => {
+      await generateProject('demo-app', frontend, backend, { cwd: tempRoot });
 
       // Core files exist and the Docker/Nginx pair is wired for this backend.
       for (const file of [
@@ -182,6 +179,9 @@ for (const { frontend, backend } of combos) {
 test('refuses to overwrite an existing project', async () => {
   await withTempProject(async (_projectPath, tempRoot) => {
     await fs.mkdir(path.join(tempRoot, 'demo-app'));
-    await assert.rejects(generateProject('demo-app', 'react', 'python'), /已存在|exists/i);
+    await assert.rejects(
+      generateProject('demo-app', 'react', 'python', { cwd: tempRoot }),
+      /已存在|exists/i
+    );
   });
 });

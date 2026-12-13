@@ -26,16 +26,22 @@ const __dirname = path.dirname(__filename);
 
 const TEMPLATES_DIR = path.join(__dirname, '..', 'templates');
 
+export type GenerateOptions = {
+  /** 生成目录，默认当前工作目录；测试用它避免改全局 cwd */
+  cwd?: string;
+};
+
 export async function generateProject(
   projectName: string,
   frontend: FrontendType,
-  backend: BackendType
+  backend: BackendType,
+  options: GenerateOptions = {}
 ): Promise<void> {
   if (!isValidProjectName(projectName)) {
     throw new Error('项目名称只能包含小写字母、数字和连字符');
   }
 
-  const projectPath = path.join(process.cwd(), projectName);
+  const projectPath = path.join(options.cwd ?? process.cwd(), projectName);
 
   if (await fs.pathExists(projectPath)) {
     throw new Error(`目录 ${projectName} 已存在`);

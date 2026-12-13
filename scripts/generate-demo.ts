@@ -9,7 +9,6 @@ const frontend =
 const backend = process.argv[5] === 'java' ? 'java' : 'python';
 
 await fs.ensureDir(outputDir);
-process.chdir(outputDir);
 
-await generateProject(projectName, frontend, backend);
+await generateProject(projectName, frontend, backend, { cwd: outputDir });
 console.log(path.join(outputDir, projectName));
