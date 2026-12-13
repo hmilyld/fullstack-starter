@@ -9,34 +9,16 @@ import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
 import { ConfirmHideDialog } from "@/components/shared/confirm-hide-dialog"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorState } from "@/components/shared/error-state"
-import { FormDialog } from "@/components/shared/form-dialog"
-import { IconPicker } from "@/components/shared/icon-picker"
 import { InlineError } from "@/components/shared/inline-error"
 import { ListShell } from "@/components/shared/list-shell"
 import { PageHeader } from "@/components/shared/page-header"
 import { PageFormSkeleton } from "@/components/shared/table-states"
 import { Button } from "@/components/ui/button"
 import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
 import {
   createMenuGroup,
   createMenuItem,
@@ -52,7 +34,7 @@ import {
   updatePermission,
 } from "@/api/permission"
 import { useAuth } from "@/lib/auth-context"
-import { OPERATION_PRESETS, buildOperationCode } from "@/lib/access-tree"
+import { buildOperationCode } from "@/lib/access-tree"
 import { cloneConfig } from "@/lib/menu-drag"
 import { groupSortableId } from "@/lib/menu-tree"
 import { translate } from "@/lib/i18n"
@@ -61,6 +43,13 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useGroupLabel, useMenuLabel } from "@/hooks/use-menu-label"
 import { NAVIGATION_REFRESH_EVENT } from "@/hooks/use-navigation"
 import { SortableGroup } from "@/pages/settings/menu/MenuCards"
+import {
+  GroupDialog,
+  ItemDialog,
+  OperationDialog,
+  type MenuItemForm,
+  type MenuOperationForm,
+} from "@/pages/settings/menu/MenuDialogs"
 import { useMenuLayout } from "@/pages/settings/menu/use-menu-layout"
 import { MenuTreeTable } from "@/pages/settings/menu/MenuTreeTable"
 import type {
@@ -98,7 +87,7 @@ export function MenuPage() {
 
   const [itemOpen, setItemOpen] = React.useState(false)
   const [editingItem, setEditingItem] = React.useState<MenuItem | null>(null)
-  const [itemForm, setItemForm] = React.useState({
+  const [itemForm, setItemForm] = React.useState<MenuItemForm>({
     permissionCode: "",
     name: "",
     groupId: "",
@@ -113,7 +102,7 @@ export function MenuPage() {
   )
   const [editingOperation, setEditingOperation] =
     React.useState<MenuOperation | null>(null)
-  const [operationForm, setOperationForm] = React.useState({
+  const [operationForm, setOperationForm] = React.useState<MenuOperationForm>({
     name: "",
     verb: "view",
     code: "",
@@ -789,270 +778,39 @@ export function MenuPage() {
         )}
       </ListShell>
 
-      <FormDialog
+      <GroupDialog
         open={groupOpen}
         onOpenChange={setGroupOpen}
-        title={
-          editingGroup
-            ? t("menuPage.dialogs.group.editTitle")
-            : t("menuPage.dialogs.group.addTitle")
-        }
-        description={t("menuPage.dialogs.group.description")}
+        editing={!!editingGroup}
+        name={groupName}
+        onNameChange={setGroupName}
         submitting={submitting}
         onSubmit={submitGroup}
-      >
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="group-name">
-              {t("menuPage.dialogs.group.name")}
-            </FieldLabel>
-            <Input
-              name="group-name"
-              autoComplete="off"
-              id="group-name"
-              value={groupName}
-              onChange={(event) => setGroupName(event.target.value)}
-              required
-            />
-          </Field>
-        </FieldGroup>
-      </FormDialog>
+      />
 
-      <FormDialog
+      <ItemDialog
         open={itemOpen}
         onOpenChange={setItemOpen}
-        title={
-          editingItem
-            ? t("menuPage.dialogs.item.editTitle")
-            : t("menuPage.dialogs.item.addTitle")
-        }
-        description={t("menuPage.dialogs.item.description")}
+        editingItem={editingItem}
+        form={itemForm}
+        setForm={setItemForm}
+        groups={config.groups}
         submitting={submitting}
         onSubmit={submitItem}
-      >
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="item-code">
-              {t("menuPage.dialogs.item.code")}
-            </FieldLabel>
-            <Input
-              name="item-code"
-              autoComplete="off"
-              spellCheck={false}
-              id="item-code"
-              value={itemForm.permissionCode}
-              onChange={(event) =>
-                setItemForm((form) => ({
-                  ...form,
-                  permissionCode: event.target.value,
-                }))
-              }
-              disabled={!!editingItem}
-              required
-              pattern="^[a-z0-9_.-]+$"
-              title={t("menuPage.dialogs.item.codePattern")}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="item-name">
-              {t("menuPage.dialogs.item.name")}
-            </FieldLabel>
-            <Input
-              name="item-name"
-              autoComplete="off"
-              id="item-name"
-              value={itemForm.name}
-              onChange={(event) =>
-                setItemForm((form) => ({ ...form, name: event.target.value }))
-              }
-              required
-            />
-          </Field>
-          <Field>
-            <FieldLabel>{t("menuPage.dialogs.item.group")}</FieldLabel>
-            <Select
-              value={itemForm.groupId}
-              onValueChange={(value) =>
-                setItemForm((form) => ({ ...form, groupId: value }))
-              }
-            >
-              <SelectTrigger
-                className="w-full"
-                aria-label={t("menuPage.dialogs.item.group")}
-              >
-                <SelectValue
-                  placeholder={t("menuPage.dialogs.item.selectGroup")}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {config.groups.map((group) => (
-                    <SelectItem key={group.id} value={group.id}>
-                      {groupLabel(group)}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="item-route">
-              {t("menuPage.dialogs.item.route")}
-            </FieldLabel>
-            <Input
-              name="item-route"
-              autoComplete="off"
-              spellCheck={false}
-              id="item-route"
-              value={itemForm.route}
-              placeholder="/settings/example"
-              onChange={(event) =>
-                setItemForm((form) => ({ ...form, route: event.target.value }))
-              }
-              required
-            />
-          </Field>
-          <Field>
-            <FieldLabel>{t("menuPage.dialogs.item.icon")}</FieldLabel>
-            <IconPicker
-              value={itemForm.icon}
-              onChange={(icon) => setItemForm((form) => ({ ...form, icon }))}
-            />
-          </Field>
-          <Field orientation="horizontal">
-            <div className="flex flex-1 flex-col gap-1">
-              <FieldLabel htmlFor="item-visible">
-                {t("menuPage.dialogs.item.visible")}
-              </FieldLabel>
-              <FieldDescription>
-                {editingItem?.permissionCode === "menus" ||
-                editingItem?.permissionCode === "settings"
-                  ? t("menuPage.dialogs.item.criticalHint")
-                  : t("menuPage.dialogs.item.visibleHint")}
-              </FieldDescription>
-            </div>
-            <Switch
-              id="item-visible"
-              checked={!itemForm.hidden}
-              onCheckedChange={(visible) =>
-                setItemForm((form) => ({ ...form, hidden: !visible }))
-              }
-            />
-          </Field>
-        </FieldGroup>
-      </FormDialog>
+      />
 
-      <FormDialog
+      <OperationDialog
         open={operationOpen}
         onOpenChange={setOperationOpen}
-        title={
-          editingOperation
-            ? t("menuPage.dialogs.operation.editTitle")
-            : t("menuPage.dialogs.operation.addTitle")
-        }
-        description={
-          operationMenu
-            ? t("menuPage.dialogs.operation.description", {
-                name: menuLabel(operationMenu),
-                code: operationMenu.permissionCode,
-              })
-            : undefined
-        }
+        editingOperation={editingOperation}
+        menu={operationMenu}
+        form={operationForm}
+        setForm={setOperationForm}
+        onVerbChange={handleOperationVerbChange}
+        onCustomChange={handleOperationCustomChange}
         submitting={submitting}
         onSubmit={submitOperation}
-      >
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="operation-name">
-              {t("menuPage.dialogs.operation.name")}
-            </FieldLabel>
-            <Input
-              name="operation-name"
-              autoComplete="off"
-              id="operation-name"
-              placeholder={t("menuPage.dialogs.operation.namePlaceholder")}
-              value={operationForm.name}
-              onChange={(event) =>
-                setOperationForm((form) => ({
-                  ...form,
-                  name: event.target.value,
-                }))
-              }
-              required
-            />
-          </Field>
-          {!editingOperation && (
-            <Field>
-              <FieldLabel>{t("menuPage.dialogs.operation.preset")}</FieldLabel>
-              <Select
-                value={operationForm.verb}
-                onValueChange={handleOperationVerbChange}
-              >
-                <SelectTrigger
-                  className="w-full"
-                  aria-label={t("menuPage.dialogs.operation.preset")}
-                >
-                  <SelectValue
-                    placeholder={t(
-                      "menuPage.dialogs.operation.presetPlaceholder"
-                    )}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {OPERATION_PRESETS.map((preset) => (
-                      <SelectItem key={preset.verb} value={preset.verb}>
-                        {t(`menuPage.verbs.${preset.verb}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
-          <Field orientation="horizontal">
-            <div className="flex flex-1 flex-col gap-1">
-              <FieldLabel htmlFor="operation-custom">
-                {t("menuPage.dialogs.operation.custom")}
-              </FieldLabel>
-              <FieldDescription>
-                {t("menuPage.dialogs.operation.customHint")}
-              </FieldDescription>
-            </div>
-            <Switch
-              id="operation-custom"
-              checked={operationForm.custom}
-              disabled={!!editingOperation}
-              onCheckedChange={handleOperationCustomChange}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="operation-code">
-              {t("menuPage.dialogs.operation.code")}
-            </FieldLabel>
-            <Input
-              name="operation-code"
-              autoComplete="off"
-              spellCheck={false}
-              id="operation-code"
-              value={operationForm.code}
-              onChange={(event) =>
-                setOperationForm((form) => ({
-                  ...form,
-                  code: event.target.value,
-                }))
-              }
-              disabled={!operationForm.custom || !!editingOperation}
-              required
-              pattern="^[a-z0-9_.-]+$"
-              title={t("menuPage.dialogs.operation.codePattern")}
-            />
-            <FieldDescription>
-              {t("menuPage.dialogs.operation.codeHint")}
-            </FieldDescription>
-          </Field>
-        </FieldGroup>
-      </FormDialog>
+      />
 
       <ConfirmDeleteDialog
         open={!!deleteTarget}
