@@ -3,6 +3,32 @@ import path from 'path';
 
 import type { BackendType, FrontendType } from '../types.js';
 
+// ── 共享的 shell 前导 ─────────────────────────────────────
+
+type PreludeOptions = {
+  title: string;
+  /** dev.sh 需要 WARN/ERROR 两个级别，build.sh 只需要 INFO */
+  warn?: boolean;
+  error?: boolean;
+};
+
+function shellPrelude({ title, warn = false, error = false }: PreludeOptions): string {
+  const lines = [
+    '#!/bin/bash',
+    `# ${title}`,
+    '',
+    'set -e',
+    "RED='\\033[0;31m'",
+    "GREEN='\\033[0;32m'",
+  ];
+  if (warn) lines.push("YELLOW='\\033[1;33m'");
+  lines.push("NC='\\033[0m'", '');
+  lines.push('print_info()  { echo -e "${GREEN}[INFO]${NC} $1"; }');
+  if (warn) lines.push('print_warn()  { echo -e "${YELLOW}[WARN]${NC} $1"; }');
+  if (error) lines.push('print_error() { echo -e "${RED}[ERROR]${NC} $1"; }');
+  return lines.join('\n');
+}
+
 // ── dev.sh ────────────────────────────────────────────────
 
 export function generateDevSh(
@@ -15,18 +41,7 @@ export function generateDevSh(
       ? 'cd backend && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8088'
       : 'cd backend && mvn spring-boot:run';
 
-  const content = `#!/bin/bash
-# 开发环境启动脚本
-
-set -e
-RED='\\033[0;31m'
-GREEN='\\033[0;32m'
-YELLOW='\\033[1;33m'
-NC='\\033[0m'
-
-print_info()  { echo -e "\${GREEN}[INFO]\${NC} $1"; }
-print_warn()  { echo -e "\${YELLOW}[WARN]\${NC} $1"; }
-print_error() { echo -e "\${RED}[ERROR]\${NC} $1"; }
+  const content = `${shellPrelude({ title: '开发环境启动脚本', warn: true, error: true })}
 
 BACKEND_PID=""
 FRONTEND_PID=""
@@ -111,15 +126,7 @@ export function generateBuildSh(
       ? 'cd backend && uv run ruff check . && uv run pytest -q'
       : 'cd backend && mvn spotless:check && mvn test';
 
-  const content = `#!/bin/bash
-# 构建脚本
-
-set -e
-RED='\\033[0;31m'
-GREEN='\\033[0;32m'
-NC='\\033[0m'
-
-print_info()  { echo -e "\${GREEN}[INFO]\${NC} $1"; }
+  const content = `${shellPrelude({ title: '构建脚本' })}
 
 main() {
   print_info "开始构建项目..."
