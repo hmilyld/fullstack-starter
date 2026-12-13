@@ -1,23 +1,8 @@
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import {
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type CollisionDetection,
-  type DragEndEvent,
-} from "@dnd-kit/core"
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
+import { DndContext } from "@dnd-kit/core"
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { KeyRoundIcon, PlusIcon, SearchIcon } from "lucide-react"
 
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog"
@@ -58,7 +43,6 @@ import {
   deleteMenuGroup,
   deleteMenuItem,
   getMenuConfig,
-  saveMenuLayout,
   updateMenuGroup,
   updateMenuItem,
 } from "@/api/menu"
@@ -69,14 +53,15 @@ import {
 } from "@/api/permission"
 import { useAuth } from "@/lib/auth-context"
 import { OPERATION_PRESETS, buildOperationCode } from "@/lib/access-tree"
-import { applyDragEnd, cloneConfig, normalize } from "@/lib/menu-drag"
-import { groupSortableId, type DragData } from "@/lib/menu-tree"
+import { cloneConfig } from "@/lib/menu-drag"
+import { groupSortableId } from "@/lib/menu-tree"
 import { translate } from "@/lib/i18n"
 import { appToast } from "@/lib/toast"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useGroupLabel, useMenuLabel } from "@/hooks/use-menu-label"
 import { NAVIGATION_REFRESH_EVENT } from "@/hooks/use-navigation"
 import { SortableGroup } from "@/pages/settings/menu/MenuCards"
+import { useMenuLayout } from "@/pages/settings/menu/use-menu-layout"
 import { MenuTreeTable } from "@/pages/settings/menu/MenuTreeTable"
 import type {
   MenuConfig,
@@ -100,8 +85,6 @@ export function MenuPage() {
   const [config, setConfig] = React.useState<MenuConfig | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
-  const [saving, setSaving] = React.useState(false)
-  const savingRef = React.useRef(false)
   const [submitting, setSubmitting] = React.useState(false)
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = React.useState<Set<string>>(
@@ -152,7 +135,6 @@ export function MenuPage() {
   const canCreateOperation = hasPermission("permissions.create")
   const canEditOperation = hasPermission("permissions.edit")
   const canDeleteOperation = hasPermission("permissions.delete")
-  const reorderEnabled = canReorder && !search.trim() && !saving
 
   const load = React.useCallback(async (): Promise<boolean> => {
     setLoading(true)
@@ -171,6 +153,23 @@ export function MenuPage() {
   React.useEffect(() => {
     void load()
   }, [load])
+
+  const layout = useMenuLayout({
+    config,
+    setConfig,
+    load,
+    canReorder,
+    search,
+  })
+  const {
+    saving,
+    reorderEnabled,
+    sensors,
+    collisionDetection,
+    moveGroup,
+    moveItem,
+    handleDragEnd,
+  } = layout
 
   const visibleGroups = React.useMemo(() => {
     if (!config) return []
@@ -220,25 +219,6 @@ export function MenuPage() {
     setExpanded(next)
   }, [config, search])
 
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 8 },
-    }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  )
-
-  const collisionDetection = React.useCallback<CollisionDetection>((args) => {
-    const activeType = args.active.data.current?.type
-    const droppableContainers = args.droppableContainers.filter((container) => {
-      const type = container.data.current?.type
-      return activeType === "group"
-        ? type === "group"
-        : type === "item" || type === "group-drop"
-    })
-    return closestCenter({ ...args, droppableContainers })
-  }, [])
-
   function toggleExpanded(permissionCode: string) {
     setExpanded((previous) => {
       const next = new Set(previous)
@@ -257,88 +237,6 @@ export function MenuPage() {
     })
   }
 
-  async function persistLayout(next: MenuConfig) {
-    if (!canReorder || savingRef.current) return
-    savingRef.current = true
-    setSaving(true)
-    try {
-      const response = await saveMenuLayout({
-        version: next.version,
-        groups: next.groups.map((group) => ({
-          id: group.id,
-          sortOrder: group.sortOrder,
-          items: group.items.map((item) => ({
-            permissionCode: item.permissionCode,
-            sortOrder: item.sortOrder,
-          })),
-        })),
-      })
-      if (response.code !== 0) {
-        appToast.error(response.message || t("menuPage.toasts.saveFailed"))
-        await load()
-        return
-      }
-      setConfig((current) =>
-        current ? { ...current, version: response.data.version } : current
-      )
-      setError(null)
-      window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
-    } finally {
-      savingRef.current = false
-      setSaving(false)
-    }
-  }
-
-  function moveGroup(groupId: string, direction: -1 | 1) {
-    if (!config || !reorderEnabled || savingRef.current) return
-    const index = config.groups.findIndex((group) => group.id === groupId)
-    const target = index + direction
-    if (index < 0 || target < 0 || target >= config.groups.length) return
-    const next = normalize({
-      ...config,
-      groups: arrayMove(config.groups, index, target),
-    })
-    setConfig(next)
-    void persistLayout(next)
-  }
-
-  function moveItem(
-    groupId: string,
-    permissionCode: string,
-    direction: -1 | 1
-  ) {
-    if (!config || !reorderEnabled || savingRef.current) return
-    const group = config.groups.find((item) => item.id === groupId)
-    if (!group) return
-    const index = group.items.findIndex(
-      (item) => item.permissionCode === permissionCode
-    )
-    const target = index + direction
-    if (index < 0 || target < 0 || target >= group.items.length) return
-    const next = normalize({
-      ...config,
-      groups: config.groups.map((item) =>
-        item.id === groupId
-          ? { ...item, items: arrayMove(item.items, index, target) }
-          : item
-      ),
-    })
-    setConfig(next)
-    void persistLayout(next)
-  }
-
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event
-    if (!over || !config || !reorderEnabled || savingRef.current) return
-    const activeData = active.data.current as DragData | undefined
-    const overData = over.data.current as DragData | undefined
-    if (!activeData || !overData) return
-    const next = applyDragEnd(config, activeData, overData)
-    if (next === config) return
-    setConfig(next)
-    void persistLayout(next)
-  }
-
   function openCreateGroup() {
     setEditingGroup(null)
     setGroupName("")
@@ -353,30 +251,30 @@ export function MenuPage() {
 
   async function submitGroup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (savingRef.current) return
-    savingRef.current = true
-    setSaving(true)
+    if (layout.busyRef.current) return
     setSubmitting(true)
     try {
-      const response = editingGroup
-        ? await updateMenuGroup(editingGroup.id, groupName)
-        : await createMenuGroup(groupName)
-      if (response.code !== 0) {
-        appToast.error(response.message || t("menuPage.toasts.operationFailed"))
-        return
-      }
-      setGroupOpen(false)
-      await load()
-      window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
-      appToast.success(
-        editingGroup
-          ? t("menuPage.toasts.groupUpdated")
-          : t("menuPage.toasts.groupCreated")
-      )
+      await layout.runExclusive(async () => {
+        const response = editingGroup
+          ? await updateMenuGroup(editingGroup.id, groupName)
+          : await createMenuGroup(groupName)
+        if (response.code !== 0) {
+          appToast.error(
+            response.message || t("menuPage.toasts.operationFailed")
+          )
+          return
+        }
+        setGroupOpen(false)
+        await load()
+        window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
+        appToast.success(
+          editingGroup
+            ? t("menuPage.toasts.groupUpdated")
+            : t("menuPage.toasts.groupCreated")
+        )
+      })
     } finally {
       setSubmitting(false)
-      savingRef.current = false
-      setSaving(false)
     }
   }
 
@@ -408,7 +306,7 @@ export function MenuPage() {
 
   async function submitItem(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (savingRef.current) return
+    if (layout.busyRef.current) return
     if (
       editingItem &&
       (editingItem.permissionCode === "menus" ||
@@ -424,52 +322,51 @@ export function MenuPage() {
   }
 
   async function submitItemNow() {
-    if (savingRef.current) return
-    savingRef.current = true
-    setSaving(true)
+    if (layout.busyRef.current) return
     setSubmitting(true)
     try {
-      const response = editingItem
-        ? await updateMenuItem(editingItem.permissionCode, {
-            name: itemForm.name,
-            groupId: itemForm.groupId,
-            route: itemForm.route,
-            icon: itemForm.icon,
-            hidden: itemForm.hidden,
-          })
-        : await createMenuItem(itemForm)
-      if (response.code !== 0) {
-        appToast.error(response.message || t("menuPage.toasts.operationFailed"))
-        return
-      }
-      setItemOpen(false)
-      await load()
-      window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
-      appToast.success(
-        editingItem
-          ? t("menuPage.toasts.menuUpdated")
-          : t("menuPage.toasts.menuCreated")
-      )
+      await layout.runExclusive(async () => {
+        const response = editingItem
+          ? await updateMenuItem(editingItem.permissionCode, {
+              name: itemForm.name,
+              groupId: itemForm.groupId,
+              route: itemForm.route,
+              icon: itemForm.icon,
+              hidden: itemForm.hidden,
+            })
+          : await createMenuItem(itemForm)
+        if (response.code !== 0) {
+          appToast.error(
+            response.message || t("menuPage.toasts.operationFailed")
+          )
+          return
+        }
+        setItemOpen(false)
+        await load()
+        window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
+        appToast.success(
+          editingItem
+            ? t("menuPage.toasts.menuUpdated")
+            : t("menuPage.toasts.menuCreated")
+        )
+      })
     } finally {
       setSubmitting(false)
-      savingRef.current = false
-      setSaving(false)
     }
   }
 
   async function applyHidden(item: MenuItem, hidden: boolean) {
-    if (savingRef.current) return false
-    savingRef.current = true
-    setSaving(true)
-    try {
+    if (layout.busyRef.current) return false
+    let applied = false
+    await layout.runExclusive(async () => {
       const response = await updateMenuItem(item.permissionCode, { hidden })
       if (response.code !== 0) {
         appToast.error(response.message || t("menuPage.toasts.operationFailed"))
-        return false
+        return
       }
       if (!(await load())) {
         appToast.error(t("menuPage.toasts.hiddenSavedReloadFailed"))
-        return false
+        return
       }
       window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
       appToast.success(
@@ -477,11 +374,9 @@ export function MenuPage() {
           ? t("menuPage.toasts.menuHidden")
           : t("menuPage.toasts.menuShown")
       )
-      return true
-    } finally {
-      savingRef.current = false
-      setSaving(false)
-    }
+      applied = true
+    })
+    return applied
   }
 
   async function toggleHidden(item: MenuItem) {
@@ -498,7 +393,7 @@ export function MenuPage() {
   }
 
   async function confirmHide() {
-    if (!hideConfirmTarget || savingRef.current) return
+    if (!hideConfirmTarget || layout.busyRef.current) return
     setHideConfirmLoading(true)
     const ok = await applyHidden(hideConfirmTarget, true)
     setHideConfirmLoading(false)
@@ -566,7 +461,7 @@ export function MenuPage() {
 
   async function submitOperation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!operationMenu || savingRef.current) return
+    if (!operationMenu || layout.busyRef.current) return
     if (!operationForm.name.trim()) {
       appToast.error(t("menuPage.dialogs.operation.nameRequired"))
       return
@@ -577,66 +472,64 @@ export function MenuPage() {
       return
     }
 
-    savingRef.current = true
-    setSaving(true)
     setSubmitting(true)
     try {
-      const response = editingOperation
-        ? await updatePermission(editingOperation.code, {
-            name: operationForm.name,
-            parent: operationMenu.permissionCode,
-          })
-        : await createPermission({
-            code,
-            name: operationForm.name,
-            type: "operation",
-            parent: operationMenu.permissionCode,
-          })
-      if (response.code !== 0) {
-        appToast.error(response.message || t("menuPage.toasts.operationFailed"))
-        return
-      }
-      appToast.success(
-        editingOperation
-          ? t("menuPage.toasts.operationUpdated")
-          : t("menuPage.toasts.operationCreated")
-      )
-      setOperationOpen(false)
-      await load()
+      await layout.runExclusive(async () => {
+        const response = editingOperation
+          ? await updatePermission(editingOperation.code, {
+              name: operationForm.name,
+              parent: operationMenu.permissionCode,
+            })
+          : await createPermission({
+              code,
+              name: operationForm.name,
+              type: "operation",
+              parent: operationMenu.permissionCode,
+            })
+        if (response.code !== 0) {
+          appToast.error(
+            response.message || t("menuPage.toasts.operationFailed")
+          )
+          return
+        }
+        appToast.success(
+          editingOperation
+            ? t("menuPage.toasts.operationUpdated")
+            : t("menuPage.toasts.operationCreated")
+        )
+        setOperationOpen(false)
+        await load()
+      })
     } finally {
       setSubmitting(false)
-      savingRef.current = false
-      setSaving(false)
     }
   }
 
   async function confirmDelete() {
-    if (!deleteTarget || savingRef.current) return
+    if (!deleteTarget || layout.busyRef.current) return
     const target = deleteTarget
-    savingRef.current = true
-    setSaving(true)
     setDeleteLoading(true)
     try {
-      const response =
-        target.type === "group"
-          ? await deleteMenuGroup(target.id)
-          : target.type === "item"
-            ? await deleteMenuItem(target.id)
-            : await deletePermission(target.id)
-      if (response.code !== 0) {
-        appToast.error(response.message || t("menuPage.toasts.deleteFailed"))
-        return
-      }
-      setDeleteTarget(null)
-      await load()
-      if (target.type !== "operation") {
-        window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
-      }
-      appToast.success(t("menuPage.toasts.deleteSuccess"))
+      await layout.runExclusive(async () => {
+        const response =
+          target.type === "group"
+            ? await deleteMenuGroup(target.id)
+            : target.type === "item"
+              ? await deleteMenuItem(target.id)
+              : await deletePermission(target.id)
+        if (response.code !== 0) {
+          appToast.error(response.message || t("menuPage.toasts.deleteFailed"))
+          return
+        }
+        setDeleteTarget(null)
+        await load()
+        if (target.type !== "operation") {
+          window.dispatchEvent(new Event(NAVIGATION_REFRESH_EVENT))
+        }
+        appToast.success(t("menuPage.toasts.deleteSuccess"))
+      })
     } finally {
       setDeleteLoading(false)
-      savingRef.current = false
-      setSaving(false)
     }
   }
 
