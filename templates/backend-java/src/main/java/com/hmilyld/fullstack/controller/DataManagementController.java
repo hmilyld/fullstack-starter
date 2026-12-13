@@ -111,6 +111,7 @@ public class DataManagementController {
     DataOperationState.ImportJob job = operationState.getJob(jobId, jobToken);
     if (job == null) return ApiResponse.error(messageResolver.localize("导入任务不存在"));
     return ApiResponse.success(
-        new DataImportStatusResponse(job.id(), job.status(), job.message(), job.progress()));
+        new DataImportStatusResponse(
+            job.id(), job.status(), messageResolver.localize(job.message()), job.progress()));
   }
 }

@@ -104,7 +104,7 @@ for (const { frontend, backend } of combos) {
         const pyproject = await read(path.join(projectPath, 'backend', 'pyproject.toml'));
         assert.match(pyproject, new RegExp(`^version = "${version}"$`, 'm'));
         const service = await read(
-          path.join(projectPath, 'backend', 'app', 'data_management', 'service.py')
+          path.join(projectPath, 'backend', 'app', 'data_management', 'constants.py')
         );
         assert.match(service, new RegExp(`APP_VERSION = "${version}"`));
         assert.ok(await fs.pathExists(path.join(projectPath, 'backend', 'uv.lock')));

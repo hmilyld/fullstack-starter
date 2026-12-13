@@ -79,7 +79,7 @@ await Promise.all([
     'the project version'
   ),
   updateText(
-    'templates/backend-python/app/data_management/service.py',
+    'templates/backend-python/app/data_management/constants.py',
     /(APP_VERSION = ")([^"]+)(")/,
     'APP_VERSION'
   ),

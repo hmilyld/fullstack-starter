@@ -183,6 +183,14 @@ _EN_MESSAGES: dict[str, str] = {
     "压缩包密码错误": "Incorrect archive password.",
     "压缩包内容无效": "Invalid archive content.",
     "导入包中缺少有效管理员账号": "The import archive contains no valid administrator account.",
+    # 数据管理 / AI 测试的状态文案（由 router/controller 在返回前本地化）
+    "API Key 无效或已过期": "The API key is invalid or expired.",
+    "API 地址错误或模型不存在": "Wrong API URL or the model does not exist.",
+    "未知错误": "Unknown error.",
+    "正在校验并恢复数据": "Validating and restoring data.",
+    "导入完成，请重新登录": "Import complete. Please sign in again.",
+    "无法连接到服务器，请检查API地址": "Cannot connect to the server. Check the API URL.",
+    "连接超时，请检查API地址是否正确": "Connection timed out. Check the API URL.",
     # 字段校验：与 Java 的 Bean Validation 文案一一对应
     "账号不能为空": "Account is required.",
     "密码不能为空": "Password is required.",
@@ -221,4 +229,7 @@ _EN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"数据表列名非法: (.+)"), "Invalid column name in table: {0}"),
     (re.compile(r"数据字段不一致: (.+)"), "Data field mismatch in table: {0}"),
     (re.compile(r"数据行数不一致: (.+)"), "Row count mismatch in table: {0}"),
+    (re.compile(r"测试失败: (.+)"), "Test failed: {0}"),
+    (re.compile(r"连接成功，响应时间: (.+)ms"), "Connected, response time: {0} ms"),
+    (re.compile(r"请求失败 \(HTTP (\d+)\): (.+)"), "Request failed (HTTP {0}): {1}"),
 ]

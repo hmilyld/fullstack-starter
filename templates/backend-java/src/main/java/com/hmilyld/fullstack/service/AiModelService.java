@@ -4,6 +4,7 @@ import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.ConflictException;
 import com.hmilyld.fullstack.common.NotFoundException;
 import com.hmilyld.fullstack.common.PageResult;
+import com.hmilyld.fullstack.common.i18n.MessageResolver;
 import com.hmilyld.fullstack.dto.AiModelCreateRequest;
 import com.hmilyld.fullstack.dto.AiModelPublicResponse;
 import com.hmilyld.fullstack.dto.AiModelResponse;
@@ -30,6 +31,7 @@ public class AiModelService {
 
   @Autowired private AiModelRepository aiModelRepository;
   @Autowired private WebClient webClient;
+  @Autowired private MessageResolver messageResolver;
 
   public ApiResponse<PageResult<AiModelResponse>> getAiModels(
       String search, int page, int pageSize) {
@@ -178,13 +180,15 @@ public class AiModelService {
       long responseTime = System.currentTimeMillis() - startTime;
       if (response == null) {
         return ApiResponse.success(
-            new AiModelTestResult(false, "服务器返回空响应", (double) responseTime, null));
+            new AiModelTestResult(
+                false, messageResolver.localize("服务器返回空响应"), (double) responseTime, null));
       }
       Object actual = response.get("model");
       String actualModel = actual instanceof String s ? s : modelName;
+      String successMessage = "连接成功，响应时间: " + responseTime + "ms";
       return ApiResponse.success(
           new AiModelTestResult(
-              true, "连接成功，响应时间: " + responseTime + "ms", (double) responseTime, actualModel));
+              true, messageResolver.localize(successMessage), (double) responseTime, actualModel));
     } catch (Exception e) {
       long responseTime = System.currentTimeMillis() - startTime;
       String message = e.getMessage();
@@ -196,7 +200,8 @@ public class AiModelService {
         message = "测试失败: " + (message != null ? message : "未知错误");
       }
       return ApiResponse.success(
-          new AiModelTestResult(false, message, (double) responseTime, null));
+          new AiModelTestResult(
+              false, messageResolver.localize(message), (double) responseTime, null));
     }
   }
 
