@@ -69,9 +69,7 @@ import { useAuth } from "@/lib/auth-context"
 import { appToast } from "@/lib/toast"
 import type { Role } from "@/types/role"
 import type { User } from "@/types/user"
-
-const DEFAULT_PAGE_SIZE = 8
-const PAGE_SIZE_OPTIONS = [8, 16, 32]
+import { COMPACT_PAGINATION } from "@/lib/pagination"
 
 function generatePassword(length = 12) {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -89,7 +87,7 @@ export function UsersPage() {
 
   const { search, page, setSearch, setPage } = useUrlListState()
   const debouncedSearch = useDebouncedValue(search)
-  const [pageSize, setPageSize] = React.useState(DEFAULT_PAGE_SIZE)
+  const [pageSize, setPageSize] = React.useState(COMPACT_PAGINATION.pageSize)
   const list = usePagedList<User, { search: string }>({
     fetcher: getUsers,
     params: { search: debouncedSearch },
@@ -603,7 +601,7 @@ export function UsersPage() {
               total={list.total}
               itemLabel={t("users.entityName")}
               pageSize={pageSize}
-              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              pageSizeOptions={COMPACT_PAGINATION.options}
               onPageSizeChange={(size) => {
                 setPageSize(size)
                 setPage(1)

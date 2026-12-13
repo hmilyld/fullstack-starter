@@ -37,9 +37,7 @@ import { formatDateTimeInput, type DateTimeLocale } from "@/lib/date-time"
 import { formatDateTime } from "@/lib/format"
 import type { AuditFilterKey, AuditFilters, AuditLog } from "@/types/audit-log"
 import { translateOr } from "@/lib/label"
-
-const DEFAULT_PAGE_SIZE = 10
-const PAGE_SIZE_OPTIONS = [10, 20, 50]
+import { WIDE_PAGINATION } from "@/lib/pagination"
 
 const EMPTY_FILTERS: AuditFilters = {
   userId: "",
@@ -74,7 +72,7 @@ const { page, setPage } = useUrlPage()
 const draft = ref<AuditFilters>({ ...query.value })
 const filterOpen = ref(false)
 
-const pageSize = ref(DEFAULT_PAGE_SIZE)
+const pageSize = ref(WIDE_PAGINATION.pageSize)
 
 const {
   items: logs,
@@ -236,7 +234,7 @@ const hasLogs = computed(() => logs.value.length > 0)
           :total="total"
           :item-label="t('auditLogPage.entityName')"
           :page-size="pageSize"
-          :page-size-options="PAGE_SIZE_OPTIONS"
+          :page-size-options="WIDE_PAGINATION.options"
           @page-change="setListPage"
           @page-size-change="
             (size) => {

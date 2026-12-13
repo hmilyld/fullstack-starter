@@ -81,9 +81,7 @@ import type {
   AiModelPreset,
   AiModelTestResult,
 } from "@/types/ai-model"
-
-const DEFAULT_PAGE_SIZE = 10
-const PAGE_SIZE_OPTIONS = [10, 20, 50]
+import { WIDE_PAGINATION } from "@/lib/pagination"
 
 function maskApiKey(key: string): string {
   if (!key) return "-"
@@ -118,7 +116,7 @@ function setActiveTab(value: string) {
   void router.replace({ query: next })
 }
 
-const pageSize = ref(DEFAULT_PAGE_SIZE)
+const pageSize = ref(WIDE_PAGINATION.pageSize)
 const { search, page, setSearch, setPage } = useUrlListState()
 const debouncedSearch = useDebouncedValue(search)
 
@@ -441,7 +439,7 @@ const hasModels = computed(() => models.value.length > 0)
               :total="total"
               :item-label="t('aiModelPage.model.entityName')"
               :page-size="pageSize"
-              :page-size-options="PAGE_SIZE_OPTIONS"
+              :page-size-options="WIDE_PAGINATION.options"
               @page-change="setListPage"
               @page-size-change="
                 (size) => {
