@@ -907,4 +907,36 @@ class ContractTest {
   private static Set<String> endpointsCopy() {
     return new LinkedHashSet<>(CONTRACT_ENDPOINTS);
   }
+
+  @Test
+  @Order(35)
+  void userListFiltersByRole() throws Exception {
+    String username = unique("rolefilter");
+    call(
+        post("/api/users")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                objectMapper.writeValueAsString(
+                    Map.of(
+                        "username", username,
+                        "name", "角色过滤",
+                        "email", username + "@example.com",
+                        "roleId", "user",
+                        "password", "123456"))),
+        adminToken());
+
+    JsonNode filtered =
+        json(call(
+                get("/api/users").param("roleId", "user").param("search", username), adminToken()))
+            .get("data");
+    assertThat(filtered.get("total").asInt()).isEqualTo(1);
+    assertThat(filtered.get("list").get(0).get("username").asText()).isEqualTo(username);
+
+    JsonNode pending =
+        json(call(
+                get("/api/users").param("roleId", "pending_review").param("search", username),
+                adminToken()))
+            .get("data");
+    assertThat(pending.get("total").asInt()).isZero();
+  }
 }

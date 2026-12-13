@@ -81,6 +81,9 @@ Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字�
 | DELETE | `/api/users/{id}` | `users.delete` |
 | PUT | `/api/users/{id}/reset-password` | `users.edit` |
 
+`GET /api/users` 支持可选查询参数 `roleId`，按角色过滤（待审核列表用它查 `pending_review`），
+可与 `search`、`page`、`pageSize` 组合；`total` 反映过滤后的总数。
+
 ### 角色 `/api/roles`
 
 | 方法 | 路径 | 权限 |

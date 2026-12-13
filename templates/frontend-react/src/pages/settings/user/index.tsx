@@ -278,14 +278,30 @@ export function UsersPage() {
     setPendingOpen(true)
     setPendingLoading(true)
     setSelectedPending(new Set())
-    const res = await getUsers({ pageSize: 100 })
-    if (res.code === 0) {
-      setPendingUsers(
-        res.data.list.filter((user) => user.roleId === "pending_review")
-      )
-    } else {
-      appToast.error(res.message || t("users.toasts.pendingLoadFailed"))
+    const first = await getUsers({
+      roleId: "pending_review",
+      pageSize: 100,
+      page: 1,
+    })
+    if (first.code !== 0) {
+      appToast.error(first.message || t("users.toasts.pendingLoadFailed"))
+      setPendingLoading(false)
+      return
     }
+    // 待审核超过一页时继续拉取，避免只看到最早的 100 个
+    let users = first.data.list
+    let page = 1
+    while (users.length < first.data.total && page < 20) {
+      page += 1
+      const next = await getUsers({
+        roleId: "pending_review",
+        pageSize: 100,
+        page,
+      })
+      if (next.code !== 0) break
+      users = users.concat(next.data.list)
+    }
+    setPendingUsers(users)
     setPendingLoading(false)
   }
 

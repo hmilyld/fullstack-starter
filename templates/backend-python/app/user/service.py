@@ -41,8 +41,11 @@ async def get_users(
     db: AsyncSession,
     search: str,
     pagination: Pagination,
+    role_id: str = "",
 ) -> tuple[list[User], int]:
     query = select(User)
+    if role_id:
+        query = query.where(User.role_id == role_id)
     if search:
         query = query.where(
             or_(
@@ -136,9 +139,9 @@ async def change_password(db: AsyncSession, user: User, new_password: str) -> No
 
 
 async def list_users(
-    db: AsyncSession, search: str, pagination: Pagination
+    db: AsyncSession, search: str, pagination: Pagination, role_id: str = ""
 ) -> tuple[list[UserOut], int]:
-    users, total = await get_users(db, search, pagination)
+    users, total = await get_users(db, search, pagination, role_id)
     return [UserOut.from_orm_model(user) for user in users], total
 
 

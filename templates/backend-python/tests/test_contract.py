@@ -911,3 +911,24 @@ async def test_delete_user_blocks_its_login(client, admin_headers) -> None:
         "/api/auth/login", json={"account": user["username"], "password": "123456"}
     )
     assert login.json()["code"] == -1
+
+
+async def test_user_list_filters_by_role(client, admin_headers) -> None:
+    """roleId 过滤用于待审核列表，必须与 search 组合后精确命中。"""
+    user = await _create_user(client, admin_headers, "rolefilter")
+
+    filtered = await client.get(
+        "/api/users",
+        params={"roleId": "user", "search": user["username"]},
+        headers=admin_headers,
+    )
+    data = filtered.json()["data"]
+    assert data["total"] == 1
+    assert data["list"][0]["username"] == user["username"]
+
+    pending = await client.get(
+        "/api/users",
+        params={"roleId": "pending_review", "search": user["username"]},
+        headers=admin_headers,
+    )
+    assert pending.json()["data"]["total"] == 0

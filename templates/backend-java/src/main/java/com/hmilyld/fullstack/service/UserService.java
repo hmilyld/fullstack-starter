@@ -53,13 +53,16 @@ public class UserService {
     }
   }
 
-  public ApiResponse<PageResult<UserResponse>> getUsers(String search, int page, int pageSize) {
+  public ApiResponse<PageResult<UserResponse>> getUsers(
+      String search, int page, int pageSize, String roleId) {
     page = Math.max(1, page);
     pageSize = Math.min(100, Math.max(1, pageSize));
 
     Page<User> userPage =
         userRepository.search(
-            search, PageRequest.of(page - 1, pageSize, Sort.by("id").ascending()));
+            search,
+            roleId == null ? "" : roleId,
+            PageRequest.of(page - 1, pageSize, Sort.by("id").ascending()));
 
     PageResult<UserResponse> result =
         new PageResult<>(

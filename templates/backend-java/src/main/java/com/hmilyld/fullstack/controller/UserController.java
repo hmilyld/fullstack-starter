@@ -29,8 +29,9 @@ public class UserController {
   public ApiResponse<PageResult<UserResponse>> getUsers(
       @RequestParam(defaultValue = "") String search,
       @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int pageSize) {
-    return userService.getUsers(search, page, pageSize);
+      @RequestParam(defaultValue = "10") int pageSize,
+      @RequestParam(defaultValue = "") String roleId) {
+    return userService.getUsers(search, page, pageSize, roleId);
   }
 
   @GetMapping("/{id}")

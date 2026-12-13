@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -69,8 +69,9 @@ async def get_users(
     db: DbSession,
     pagination: PaginationDep,
     search: str = "",
+    role_id: Annotated[str, Query(alias="roleId")] = "",
 ) -> ApiResponse[PaginatedData[UserOut]]:
-    users, total = await service.list_users(db, search, pagination)
+    users, total = await service.list_users(db, search, pagination, role_id)
     return ApiResponse(
         data=PaginatedData[UserOut](
             list=users,
