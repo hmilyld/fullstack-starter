@@ -24,6 +24,8 @@ export default defineConfig([
     },
     rules: {
       "react-refresh/only-export-components": "off",
+      // 关闭 set-state-in-effect 会放过双请求/渲染循环；开启需先重构 14 处
+      // 「翻页或搜索后清空选择」的 effect，单独一轮处理，见审计 F-19。
       "react-hooks/set-state-in-effect": "off",
     },
   },
