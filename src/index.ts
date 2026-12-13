@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 
 import { select, input } from '@inquirer/prompts';
-import { generateProject, type FrontendType, type BackendType } from './generator.js';
+import {
+  generateProject,
+  isValidProjectName,
+  type FrontendType,
+  type BackendType,
+} from './generator.js';
 import ora from 'ora';
 import chalk from 'chalk';
 
@@ -29,12 +34,7 @@ async function main() {
     const projectName = await input({
       message: '请输入项目名称:',
       default: 'my-fullstack-app',
-      validate: (value) => {
-        if (/^[a-z0-9-]+$/.test(value)) {
-          return true;
-        }
-        return '项目名称只能包含小写字母、数字和连字符';
-      },
+      validate: (value) => isValidProjectName(value) || '项目名称只能包含小写字母、数字和连字符',
     });
 
     const spinner = ora('正在生成项目...').start();

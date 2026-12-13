@@ -14,6 +14,13 @@ import type { BackendType, FrontendType } from './types.js';
 
 export type { BackendType, FrontendType } from './types.js';
 
+/** 项目名只允许小写字母、数字与连字符；CLI 与直接调用 generateProject 用同一份规则 */
+export const PROJECT_NAME_PATTERN = /^[a-z0-9-]+$/;
+
+export function isValidProjectName(name: string): boolean {
+  return PROJECT_NAME_PATTERN.test(name);
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -24,6 +31,10 @@ export async function generateProject(
   frontend: FrontendType,
   backend: BackendType
 ): Promise<void> {
+  if (!isValidProjectName(projectName)) {
+    throw new Error('项目名称只能包含小写字母、数字和连字符');
+  }
+
   const projectPath = path.join(process.cwd(), projectName);
 
   if (await fs.pathExists(projectPath)) {
