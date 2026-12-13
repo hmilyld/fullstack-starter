@@ -2,9 +2,11 @@
 
 本文件是 `templates/backend-python` 与 `templates/backend-java` 必须共同遵守的接口契约。
 
-**唯一事实来源是前端**：`templates/frontend-react/src/types/` 与 `templates/frontend-vue/src/types/` 字节一致，
+**字段形状以前端类型为准**：`templates/frontend-react/src/types/` 与 `templates/frontend-vue/src/types/` 字节一致，
 Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字段与导出签名。它们定义了客户端期望的字段名与类型。
-本文件把这份期望翻译成后端约束，`templates/backend-python/tests/test_contract.py` 把它固化成可执行断言。
+本文件把这份期望翻译成后端语义与约束（路径、权限、错误码、分页与本地化规则），
+`templates/backend-python/tests/test_contract.py` 与 Java 的 `ContractTest` 把它固化成可执行断言。
+形状以前端类型为准，语义以本文件为准，两者都由契约测试兜底。
 
 任何一端要改契约，必须同时改：前端 `types/`、两个后端实现、本文件、以及两侧的契约测试。
 
