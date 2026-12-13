@@ -16,7 +16,6 @@ import com.hmilyld.fullstack.entity.User;
 import com.hmilyld.fullstack.repository.RolePermissionRepository;
 import com.hmilyld.fullstack.repository.RoleRepository;
 import com.hmilyld.fullstack.repository.UserRepository;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -162,22 +161,5 @@ public class RoleService {
       }
     }
     throw new InvalidOperationException("找不到可用的默认角色，请先在系统设置中配置默认角色");
-  }
-
-  /** 供权限同步使用：补齐 admin 角色缺失的授权。 */
-  @Transactional
-  public List<String> grantMissingToAdmin(List<String> allCodes) {
-    List<String> existing = rolePermissionRepository.findPermissionCodesByRoleId("admin");
-    List<String> granted = new ArrayList<>();
-    for (String code : allCodes) {
-      if (!existing.contains(code)) {
-        RolePermission rp = new RolePermission();
-        rp.setRoleId("admin");
-        rp.setPermissionCode(code);
-        rolePermissionRepository.save(rp);
-        granted.add(code);
-      }
-    }
-    return granted;
   }
 }
