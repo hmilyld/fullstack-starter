@@ -971,3 +971,64 @@ async def test_menu_group_and_item_lifecycle(client, admin_headers) -> None:
 
     config = (await client.get("/api/menus", headers=admin_headers)).json()["data"]
     assert all(item["id"] != group_id for item in config["groups"])
+
+
+async def test_permission_crud_lifecycle(client, admin_headers) -> None:
+    """操作权限的增改删：创建后可见、改名生效、删除后不再出现。"""
+    code = _unique("demo.act")
+    created = await client.post(
+        "/api/permissions",
+        headers=admin_headers,
+        json={
+            "code": code,
+            "name": "演示操作",
+            "type": "operation",
+            "parent": "users",
+        },
+    )
+    assert created.json()["code"] == 0, created.text
+
+    updated = await client.put(
+        f"/api/permissions/{code}",
+        headers=admin_headers,
+        json={"name": "演示操作改名"},
+    )
+    assert updated.json()["code"] == 0
+    assert updated.json()["data"]["name"] == "演示操作改名"
+
+    deleted = await client.delete(f"/api/permissions/{code}", headers=admin_headers)
+    assert deleted.json()["code"] == 0
+
+    listing = (await client.get("/api/permissions", headers=admin_headers)).json()["data"]
+    assert all(item["code"] != code for item in listing)
+
+
+async def test_ai_model_update_and_delete(client, admin_headers) -> None:
+    """AI 模型的更新与删除：改名描述生效，删除后查询失败。"""
+    alias = _unique("model")
+    created = await client.post(
+        "/api/ai-models",
+        headers=admin_headers,
+        json={
+            "alias": alias,
+            "modelName": "gpt-test",
+            "apiUrl": "https://example.com/v1",
+            "apiKey": "sk-1234567890abcdef",
+        },
+    )
+    assert created.json()["code"] == 0, created.text
+    model_id = created.json()["data"]["id"]
+
+    updated = await client.put(
+        f"/api/ai-models/{model_id}",
+        headers=admin_headers,
+        json={"description": "新描述"},
+    )
+    assert updated.json()["code"] == 0
+    assert updated.json()["data"]["description"] == "新描述"
+
+    deleted = await client.delete(f"/api/ai-models/{model_id}", headers=admin_headers)
+    assert deleted.json()["code"] == 0
+
+    missing = await client.get(f"/api/ai-models/{model_id}", headers=admin_headers)
+    assert missing.json()["code"] == -1
