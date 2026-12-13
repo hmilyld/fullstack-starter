@@ -1,6 +1,6 @@
 <script lang="ts">
   /* eslint-disable svelte/prefer-svelte-reactivity -- Set/Map/Date 只用于不可变副本或纯计算，不承载响应式状态 */
-  import { onMount } from "svelte"
+  import { onDestroy, onMount } from "svelte"
   import {
     ChevronRight,
     GripVertical,
@@ -351,6 +351,7 @@
     | { type: "item"; groupId: string; permissionCode: string }
 
   let dragMoved = false
+  let dragCleanup: (() => void) | null = null
 
   function startDrag(event: PointerEvent, state: DragState) {
     if (!reorderEnabled) return
@@ -397,9 +398,7 @@
     }
 
     const onUp = (upEvent?: Event) => {
-      window.removeEventListener("pointermove", onMove)
-      window.removeEventListener("pointerup", onUp)
-      window.removeEventListener("pointercancel", onUp)
+      dragCleanup?.()
       if (upEvent?.type === "pointercancel") {
         // 触屏手势取消时回滚，不保存半途排序
         if (snapshot) config = snapshot
@@ -409,10 +408,19 @@
       dragMoved = false
     }
 
+    // 拖拽期间导航离开时组件会被销毁，必须解绑 window 监听
+    dragCleanup = () => {
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
+      dragCleanup = null
+    }
     window.addEventListener("pointermove", onMove)
     window.addEventListener("pointerup", onUp)
     window.addEventListener("pointercancel", onUp)
   }
+
+  onDestroy(() => dragCleanup?.())
 
   function moveItemTo(
     state: { groupId: string; permissionCode: string },

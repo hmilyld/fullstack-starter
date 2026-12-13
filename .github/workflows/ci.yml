@@ -59,6 +59,9 @@ jobs:
       - name: Verify locale keys match across templates
         run: pnpm run sync:locales:check
 
+      - name: Verify README screenshots match the docs site
+        run: pnpm run sync:screenshots:check
+
       - name: Verify the generated README API table matches the contract
         run: pnpm run sync:api-docs:check
 

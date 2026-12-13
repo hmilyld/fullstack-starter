@@ -66,7 +66,8 @@
     "sync:messages:check": "tsx scripts/check-messages.ts",
     "changelog:show": "tsx scripts/changelog.ts",
     "changelog:check": "tsx scripts/changelog.ts --check",
-    "prepublishOnly": "npm run build && npm test && npm run sync:version:check && npm run sync:api-docs:check && npm run changelog:check"
+    "prepublishOnly": "npm run build && npm test && npm run sync:version:check && npm run sync:api-docs:check && npm run changelog:check",
+    "sync:screenshots:check": "tsx scripts/check-screenshots.ts"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.10.1",
