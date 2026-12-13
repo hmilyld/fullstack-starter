@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 /**
  * 统一响应信封。
  *
- * <p>契约要求 {@code data} 键**永远存在**（失败时为 {@code null}）， 因此这里显式覆盖全局的 {@code default-property-inclusion:
- * non_null}。
+ * <p>契约要求 {@code data} 键**永远存在**（失败时为 {@code null}）。全局配置是 {@code default-property-inclusion:
+ * always}，这里的注解再显式声明一次，避免以后改全局配置时 悄悄丢掉 {@code data}。
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public class ApiResponse<T> {
