@@ -256,7 +256,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(3)
+  @Order(4)
   void successEnvelopesAreTyped() throws Exception {
     // 除文件下载外，成功响应必须引用具体的 schema，而不是自由对象
     MvcResult result = call(get("/openapi.json"), null);
@@ -309,7 +309,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(4)
+  @Order(6)
   void successEnvelope() throws Exception {
     MvcResult result = call(get("/api/users"), adminToken());
     assertThat(result.getResponse().getStatus()).isEqualTo(200);
@@ -331,7 +331,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(4)
+  @Order(5)
   void unauthenticatedReturns401() throws Exception {
     MvcResult result = call(get("/api/users"), null);
     assertThat(result.getResponse().getStatus()).isEqualTo(401);
@@ -339,7 +339,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(5)
+  @Order(7)
   void forbiddenReturns403() throws Exception {
     String userToken = login("zhangsan", ADMIN_PASSWORD);
     MvcResult result = call(get("/api/roles"), userToken);
@@ -348,7 +348,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(6)
+  @Order(8)
   void publicConfigNeedsNoAuth() throws Exception {
     MvcResult result = call(get("/api/public/config"), null);
     assertThat(result.getResponse().getStatus()).isEqualTo(200);
@@ -360,7 +360,7 @@ class ContractTest {
   // ------------------------------------------------------------ 资源形状
 
   @Test
-  @Order(10)
+  @Order(9)
   void loginShape() throws Exception {
     MvcResult result =
         call(
@@ -380,7 +380,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(11)
+  @Order(10)
   void userShapeAndPagination() throws Exception {
     MvcResult result = call(get("/api/users?page=1&pageSize=2"), adminToken());
     JsonNode data = json(result).get("data");
@@ -394,7 +394,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(12)
+  @Order(11)
   void paginationIsClampedNotRejected() throws Exception {
     MvcResult result = call(get("/api/users?page=0&pageSize=1000"), adminToken());
     assertThat(result.getResponse().getStatus()).isEqualTo(200);
@@ -404,7 +404,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(13)
+  @Order(12)
   void roleShape() throws Exception {
     MvcResult result = call(get("/api/roles"), adminToken());
     JsonNode role = json(result).get("data").get("list").get(0);
@@ -413,7 +413,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(14)
+  @Order(13)
   void permissionShape() throws Exception {
     MvcResult result = call(get("/api/permissions"), adminToken());
     JsonNode first = json(result).get("data").get(0);
@@ -421,7 +421,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(16)
+  @Order(15)
   void permissionsMatchCatalog() throws Exception {
     // 权限的唯一来源是 PermissionCatalog；启动同步据此补齐。
     // 这条断言让「目录改了但没生效」或「数据库残留已删除权限」立即暴露。
@@ -459,7 +459,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(15)
+  @Order(14)
   void menuConfigShape() throws Exception {
     MvcResult result = call(get("/api/menus"), adminToken());
     JsonNode data = json(result).get("data");
@@ -493,7 +493,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(17)
+  @Order(18)
   void systemConfigShapeAndMaskedPassword() throws Exception {
     MvcResult result = call(get("/api/system/config"), adminToken());
     JsonNode data = json(result).get("data");
@@ -521,7 +521,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(18)
+  @Order(19)
   void publicConfigShape() throws Exception {
     MvcResult result = call(get("/api/public/config"), null);
     JsonNode data = json(result).get("data");
@@ -537,7 +537,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(19)
+  @Order(20)
   void dashboardShape() throws Exception {
     JsonNode stats = json(call(get("/api/dashboard/stats"), adminToken())).get("data");
     assertThat(fieldNames(stats))
@@ -547,7 +547,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(20)
+  @Order(21)
   void aiModelShapes() throws Exception {
     JsonNode listing = json(call(get("/api/ai-models"), adminToken())).get("data");
     assertThat(fieldNames(listing)).containsExactlyInAnyOrder("list", "total", "page", "pageSize");
@@ -562,7 +562,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(21)
+  @Order(22)
   void auditLogShape() throws Exception {
     MvcResult result = call(get("/api/audit-logs?pageSize=1"), adminToken());
     JsonNode data = json(result).get("data");
@@ -578,7 +578,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(22)
+  @Order(23)
   void apiKeyIsMasked() throws Exception {
     String alias = unique("mask");
     MvcResult result =
@@ -604,7 +604,7 @@ class ContractTest {
   // ------------------------------------------------------------ 语义约束
 
   @Test
-  @Order(30)
+  @Order(24)
   void logoutInvalidatesToken() throws Exception {
     String own = login(ADMIN_ACCOUNT, ADMIN_PASSWORD);
     assertThat(call(get("/api/users"), own).getResponse().getStatus()).isEqualTo(200);
@@ -618,7 +618,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(31)
+  @Order(25)
   void failedWriteLeavesNoRow() throws Exception {
     String alias = unique("dup");
     String payload =
@@ -646,7 +646,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(32)
+  @Order(26)
   void menuPermissionMutationIsRejected() throws Exception {
     MvcResult result =
         call(
@@ -660,7 +660,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(33)
+  @Order(27)
   void ssrfRejectsDomainResolvingToLoopback() throws Exception {
     MvcResult result =
         call(
@@ -678,7 +678,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(34)
+  @Order(28)
   void exportIsZipWithPasswordHeader() throws Exception {
     MvcResult result = call(post("/api/data/export"), adminToken());
     assertThat(result.getResponse().getStatus()).isEqualTo(200);
@@ -690,7 +690,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(40)
+  @Order(35)
   void importTwiceInARow() throws Exception {
     // 连续导入两次都必须成功：导出目录若用非幂等的方式创建，
     // 第二次导入会在建目录处失败（Python 侧曾因 Path.mkdir 位置参数写错而 500）。
@@ -739,7 +739,7 @@ class ContractTest {
   // ------------------------------------------------------------ 角色写操作
 
   @Test
-  @Order(35)
+  @Order(30)
   void roleCreateReturnsItsPermissions() throws Exception {
     // 角色写接口此前只做 GET 形状断言，返回更新前旧权限的问题因此没被发现。
     MvcResult result =
@@ -757,7 +757,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(36)
+  @Order(31)
   void roleUpdateReturnsNewPermissions() throws Exception {
     String roleId = createRole(List.of("dashboard", "users"));
 
@@ -777,7 +777,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(37)
+  @Order(32)
   void roleUpdateWithoutPermissionsKeepsThem() throws Exception {
     String roleId = createRole(List.of("dashboard"));
 
@@ -793,7 +793,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(38)
+  @Order(33)
   void roleDeleteRemovesGrants() throws Exception {
     String roleId = createRole(List.of("dashboard", "users"));
 
@@ -809,7 +809,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(39)
+  @Order(34)
   void roleDeleteHandsUsersToDefaultRole() throws Exception {
     // 删除角色前必须先把其下用户转交到默认角色，否则 users.role_id 会指向已删除的角色。
     String roleId = createRole(List.of("dashboard"));
@@ -827,7 +827,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(41)
+  @Order(36)
   void rejectsUnknownDefaultLocale() throws Exception {
     MvcResult result =
         call(
@@ -909,7 +909,7 @@ class ContractTest {
   }
 
   @Test
-  @Order(35)
+  @Order(29)
   void userListFiltersByRole() throws Exception {
     String username = unique("rolefilter");
     call(

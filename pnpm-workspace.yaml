@@ -1,2 +1,3 @@
+# pnpm 10 的构建脚本白名单。本项目不是 monorepo，因此没有 packages 字段。
 allowBuilds:
   esbuild: true
