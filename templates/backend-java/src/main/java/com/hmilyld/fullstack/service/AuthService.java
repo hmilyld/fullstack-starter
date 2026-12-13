@@ -1,5 +1,8 @@
 package com.hmilyld.fullstack.service;
 
+import static com.hmilyld.fullstack.common.Roles.ADMIN_ROLE_ID;
+import static com.hmilyld.fullstack.common.Roles.DEFAULT_ROLE_ID;
+
 import cn.dev33.satoken.stp.StpUtil;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.AppException;
@@ -21,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
   private static final String PENDING_REVIEW_ROLE_ID = "pending_review";
-  private static final String ADMIN_ROLE_ID = "admin";
-  private static final String DEFAULT_ROLE_ID = "user";
 
   @Autowired private UserRepository userRepository;
   @Autowired private RolePermissionRepository rolePermissionRepository;

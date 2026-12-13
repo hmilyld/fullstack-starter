@@ -1,5 +1,8 @@
 package com.hmilyld.fullstack.service;
 
+import static com.hmilyld.fullstack.common.Roles.ADMIN_ROLE_ID;
+import static com.hmilyld.fullstack.common.Roles.DEFAULT_ROLE_ID;
+
 import cn.dev33.satoken.stp.StpUtil;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.ConflictException;
@@ -35,10 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
   /** 唯一允许的角色名常量：管理员账号保护规则。 */
-  public static final String ADMIN_ROLE_ID = "admin";
-
-  public static final String DEFAULT_ROLE_ID = "user";
-
   @Autowired private UserRepository userRepository;
 
   @Autowired private RoleRepository roleRepository;

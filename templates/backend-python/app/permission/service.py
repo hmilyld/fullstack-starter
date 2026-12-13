@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.catalogs.permissions import ALL_PERMISSIONS
 from app.core.exceptions import ConflictError, InvalidOperationError, NotFoundError
+from app.core.roles import ADMIN_ROLE_ID
 from app.permission.models import Permission
 from app.permission.schemas import (
     PermissionCreate,
@@ -126,13 +127,13 @@ async def sync_catalog(db: AsyncSession) -> PermissionSyncResult:
             updated.append(item["code"])
 
     granted: list[str] = []
-    admin = (await db.execute(select(Role).where(Role.id == "admin"))).scalar_one_or_none()
+    admin = (await db.execute(select(Role).where(Role.id == ADMIN_ROLE_ID))).scalar_one_or_none()
     if admin is not None:
         granted_codes = set(
             (
                 await db.execute(
                     select(RolePermission.permission_code).where(
-                        RolePermission.role_id == "admin"
+                        RolePermission.role_id == ADMIN_ROLE_ID
                     )
                 )
             )
@@ -141,7 +142,7 @@ async def sync_catalog(db: AsyncSession) -> PermissionSyncResult:
         )
         for item in ALL_PERMISSIONS:
             if item["code"] not in granted_codes:
-                db.add(RolePermission(role_id="admin", permission_code=item["code"]))
+                db.add(RolePermission(role_id=ADMIN_ROLE_ID, permission_code=item["code"]))
                 granted.append(item["code"])
 
     await db.flush()

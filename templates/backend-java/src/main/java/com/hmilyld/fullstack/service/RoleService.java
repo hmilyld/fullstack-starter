@@ -1,5 +1,7 @@
 package com.hmilyld.fullstack.service;
 
+import static com.hmilyld.fullstack.common.Roles.DEFAULT_ROLE_ID;
+
 import com.hmilyld.fullstack.catalog.PermissionCatalog;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.InvalidOperationException;
@@ -36,7 +38,6 @@ public class RoleService {
   @Autowired private SystemConfigService systemConfigService;
 
   /** 默认角色的兜底值：系统设置未配置或指向不可用角色时使用。 */
-  private static final String DEFAULT_ROLE_ID = "user";
 
   /** 允许写入 role_permissions 的权限码，来自权限目录。 */
   private static final Set<String> KNOWN_PERMISSION_CODES =

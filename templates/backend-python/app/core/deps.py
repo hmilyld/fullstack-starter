@@ -17,11 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.app_state import get_app_state
 from app.core.database import get_db
 from app.core.exceptions import AuthError, ForbiddenError
+from app.core.roles import ADMIN_ROLE_ID
 from app.core.security import decode_access_token
 from app.role.models import Role, RolePermission
 from app.user.models import User
-
-ADMIN_ROLE_ID = "admin"
 
 security = HTTPBearer(auto_error=False)
 

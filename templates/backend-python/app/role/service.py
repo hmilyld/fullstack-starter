@@ -8,6 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.core.pagination import Pagination
+from app.core.roles import DEFAULT_ROLE_ID
 from app.permission.models import Permission
 from app.role.models import Role, RolePermission
 from app.role.schemas import RoleCreate, RoleOut, RoleUpdate
@@ -15,7 +16,6 @@ from app.system.models import SystemConfig
 from app.user.models import User
 
 # 默认角色的兜底值：system_config 未配置或指向不可用角色时使用
-DEFAULT_ROLE_ID = "user"
 CONFIG_ID = 1
 
 

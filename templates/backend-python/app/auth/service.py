@@ -9,6 +9,7 @@ from app.core import audit
 from app.core.app_state import get_app_state
 from app.core.deps import PermissionSet, load_permissions
 from app.core.exceptions import AppError
+from app.core.roles import ADMIN_ROLE_ID, DEFAULT_ROLE_ID
 from app.core.security import create_access_token
 from app.system.service import get_config
 from app.user.models import User
@@ -21,8 +22,6 @@ from app.user.service import (
 from app.user.tokens import bump_token_version
 
 PENDING_REVIEW_ROLE_ID = "pending_review"
-ADMIN_ROLE_ID = "admin"
-DEFAULT_ROLE_ID = "user"
 
 # 简易速率限制：{key: [timestamp, ...]}
 _rate_limit_store: dict[str, list[float]] = {}

@@ -15,6 +15,7 @@ from app.core.exceptions import (
     NotFoundError,
 )
 from app.core.pagination import Pagination
+from app.core.roles import ADMIN_ROLE_ID, DEFAULT_ROLE_ID
 from app.core.security import hash_password, verify_password
 from app.role.models import Role
 from app.user.models import User
@@ -28,9 +29,6 @@ from app.user.schemas import (
     UserUpdate,
 )
 from app.user.tokens import bump_token_version
-
-ADMIN_ROLE_ID = "admin"
-DEFAULT_ROLE_ID = "user"
 
 # 允许通过 update_user 更新的字段白名单，防止未来扩展时误写入敏感字段
 _UPDATABLE_USER_FIELDS = {"username", "name", "email", "role_id", "avatar"}
