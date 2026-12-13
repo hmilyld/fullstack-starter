@@ -932,3 +932,41 @@ async def test_user_list_filters_by_role(client, admin_headers) -> None:
         headers=admin_headers,
     )
     assert pending.json()["data"]["total"] == 0
+
+
+async def test_menu_group_and_item_lifecycle(client, admin_headers) -> None:
+    """菜单写路径：建分组 → 建菜单 → 删除菜单 → 删除分组。"""
+    group_response = await client.post(
+        "/api/menus/groups", headers=admin_headers, json={"name": _unique("grp")}
+    )
+    assert group_response.json()["code"] == 0, group_response.text
+    group_id = group_response.json()["data"]["id"]
+
+    code = _unique("demo")
+    item_response = await client.post(
+        "/api/menus/items",
+        headers=admin_headers,
+        json={
+            "permissionCode": code,
+            "name": "演示菜单",
+            "groupId": group_id,
+            "route": f"/demo-{code}",
+            "icon": "circle",
+        },
+    )
+    assert item_response.json()["code"] == 0, item_response.text
+
+    config = (await client.get("/api/menus", headers=admin_headers)).json()["data"]
+    group = next(item for item in config["groups"] if item["id"] == group_id)
+    assert [entry["permissionCode"] for entry in group["items"]] == [code]
+
+    deleted_item = await client.delete(f"/api/menus/items/{code}", headers=admin_headers)
+    assert deleted_item.json()["code"] == 0
+
+    deleted_group = await client.delete(
+        f"/api/menus/groups/{group_id}", headers=admin_headers
+    )
+    assert deleted_group.json()["code"] == 0
+
+    config = (await client.get("/api/menus", headers=admin_headers)).json()["data"]
+    assert all(item["id"] != group_id for item in config["groups"])
