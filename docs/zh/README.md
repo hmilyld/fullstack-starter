@@ -52,7 +52,7 @@
 | 访问适配 | 手机、平板、电脑自适应：`< 768px` 卡片列表 + 抽屉导航，`768–1279px` 图标栏，`≥ 1280px` 完整侧边栏；低于 1280 默认收起（含运行时缩窗） |
 | 列表与交互 | 列显隐与表格密度（按表记忆）、每页条数、表头吸顶、多选批量操作、手机卡片列表；⌘K 命令面板（空查询先列最近访问）；外观抽屉；表单未保存离开提示；自绘日期时间选择器 |
 
-默认账号：`admin / 123456`（唯一管理员）；`zhangsan / lisi / wangwu / zhaoliu` 密码均为 `123456`（普通用户）。注册新账号时根据系统设置进入「待审核」或「普通用户」角色。
+默认账号：`admin / 123456`（唯一管理员）；`zhangsan / lisi / wangwu / zhaoliu` 密码均为 `123456`（普通用户）。注册新账号时根据系统设置进入「待审核」或「普通用户」角色。生产部署请设置 `SEED_DEMO_DATA=false`（Python）或使用 `prod` profile（Java）：演示账号不再创建 / 会被移除，只保留 `admin`，初始密码随机生成并在启动日志中打印一次。
 
 > 将生成项目暴露到网络前，请修改所有种子密码与后端密钥，详见 [SECURITY.md](../../SECURITY.md)。
 
@@ -244,7 +244,7 @@ cd <生成的项目>/backend && 启动后端
 | PUT | /api/users/:id | 更新用户 | 是(users.edit) |
 | DELETE | /api/users/:id | 删除用户 | 是(users.delete) |
 | PUT | /api/users/:id/reset-password | 重置密码 | 是(users.edit) |
-| POST | /api/users/batch-role | 批量设置角色 | 是(users.edit 或 users.assign_role) |
+| POST | /api/users/batch-role | 批量设置角色 | 是(users.assign_role) |
 | PUT | /api/users/me | 修改个人资料 | 是 |
 | PUT | /api/users/me/password | 修改密码 | 是 |
 

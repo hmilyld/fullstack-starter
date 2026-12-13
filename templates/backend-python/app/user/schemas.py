@@ -1,11 +1,11 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class UserCreate(BaseModel):
-    username: str
-    name: str
+    username: str = Field(min_length=1)
+    name: str = Field(min_length=1)
     email: EmailStr
-    roleId: str
+    roleId: str = Field(min_length=1)
     password: str = "123456"
 
     @field_validator("password")
@@ -36,8 +36,8 @@ class ResetPasswordRequest(BaseModel):
 
 
 class BatchRoleUpdateRequest(BaseModel):
-    userIds: list[int]
-    roleId: str
+    userIds: list[int] = Field(min_length=1)
+    roleId: str = Field(min_length=1)
 
 
 class BatchRoleResult(BaseModel):
@@ -72,7 +72,7 @@ class UpdateMeRequest(BaseModel):
 
 
 class ChangePasswordRequest(BaseModel):
-    currentPassword: str
+    currentPassword: str = Field(min_length=1)
     newPassword: str
 
     @field_validator("newPassword")

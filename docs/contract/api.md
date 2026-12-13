@@ -73,7 +73,7 @@ Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字�
 |---|---|---|
 | GET | `/api/users` | `users` |
 | POST | `/api/users` | `users.create` |
-| POST | `/api/users/batch-role` | `users.edit` 或 `users.assign_role` |
+| POST | `/api/users/batch-role` | `users.assign_role` |
 | PUT | `/api/users/me` | 登录 |
 | PUT | `/api/users/me/password` | 登录 |
 | GET | `/api/users/{id}` | `users` |

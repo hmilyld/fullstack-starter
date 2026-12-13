@@ -1,13 +1,13 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class LoginRequest(BaseModel):
-    account: str
-    password: str
+    account: str = Field(min_length=1)
+    password: str = Field(min_length=1)
 
 
 class RegisterRequest(BaseModel):
-    username: str
+    username: str = Field(min_length=1)
     email: EmailStr
     password: str
 

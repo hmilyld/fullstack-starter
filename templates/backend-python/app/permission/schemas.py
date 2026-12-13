@@ -1,15 +1,15 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class PermissionCreate(BaseModel):
-    code: str
-    name: str
-    type: str  # "menu" or "operation"
+    code: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    type: str = Field(min_length=1)  # "menu" or "operation"
     parent: str | None = None
 
 
 class PermissionUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1)
     parent: str | None = None
 
 

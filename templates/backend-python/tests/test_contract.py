@@ -215,6 +215,37 @@ async def test_validation_envelope(client, admin_headers) -> None:
     payload = response.json()
     _assert_envelope(payload)
     assert payload["code"] == -1
+    # 字段级提示，与 Java 的 Bean Validation 文案一致
+    assert "用户名不能为空" in payload["message"]
+    assert "邮箱不能为空" in payload["message"]
+
+
+async def test_validation_messages_are_field_level(client, admin_headers) -> None:
+    bad_email = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={"username": "u1", "name": "N", "email": "not-an-email", "roleId": "user"},
+    )
+    assert bad_email.status_code == 422
+    assert "邮箱格式不正确" in bad_email.json()["message"]
+
+    short_password = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": "u2",
+            "name": "N",
+            "email": "u2@example.com",
+            "roleId": "user",
+            "password": "123",
+        },
+    )
+    assert short_password.status_code == 422
+    assert "密码长度不能少于6位" in short_password.json()["message"]
+
+    blank_role = await client.post("/api/roles", headers=admin_headers, json={"name": ""})
+    assert blank_role.status_code == 422
+    assert "角色名称不能为空" in blank_role.json()["message"]
 
 
 async def test_public_config_needs_no_auth(client) -> None:
@@ -272,6 +303,42 @@ async def test_update_user_role(client, admin_headers) -> None:
     payload = response.json()
     assert payload["code"] == 0, payload
     assert payload["data"]["roleId"] == "pending_review"
+
+
+async def test_batch_role_requires_assign_role(client, admin_headers) -> None:
+    """只有 users.edit 的角色不能批量改角色，避免绕过单条更新的提权限制。"""
+    role_name = _unique("editors")
+    role = await client.post(
+        "/api/roles",
+        headers=admin_headers,
+        json={"name": role_name, "permissions": ["users.edit"]},
+    )
+    role_id = role.json()["data"]["id"]
+
+    username = _unique("editor")
+    created = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": username,
+            "name": "编辑",
+            "email": f"{username}@example.com",
+            "roleId": role_id,
+            "password": "123456",
+        },
+    )
+    assert created.status_code == 200, created.text
+
+    login = await client.post(
+        "/api/auth/login", json={"account": username, "password": "123456"}
+    )
+    headers = {"Authorization": f"Bearer {login.json()['data']['token']}"}
+
+    response = await client.post(
+        "/api/users/batch-role", headers=headers, json={"userIds": [1], "roleId": "admin"}
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == -1
 
 
 # ---------------------------------------------------------------- 资源形状

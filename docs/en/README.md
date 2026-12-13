@@ -52,7 +52,7 @@ Sign in with the shared demo account `demo / hmilyld.com`.
 | Device support | Responsive across phone, tablet, and desktop: `< 768px` card lists + drawer nav, `768–1279px` icon rail, `≥ 1280px` full sidebar; below 1280 it starts collapsed, including when the viewport shrinks at runtime |
 | Lists & interaction | Column visibility and row density remembered per table, page size, sticky table headers, multi-select bulk actions, card lists on phones; ⌘K command palette (recent pages first); appearance drawer; unsaved-changes warning; a custom date-time picker |
 
-Default accounts: `admin / 123456` (the only administrator); `zhangsan / lisi / wangwu / zhaoliu` all use the password `123456` (regular users). New accounts are assigned the "pending review" or "regular user" role according to system settings.
+Default accounts: `admin / 123456` (the only administrator); `zhangsan / lisi / wangwu / zhaoliu` all use the password `123456` (regular users). New accounts are assigned the "pending review" or "regular user" role according to system settings. For production, set `SEED_DEMO_DATA=false` (Python) or run the `prod` profile (Java): demo accounts are not created / are removed, only `admin` remains, with a random initial password printed once in the startup log.
 
 > Change every seeded password and the backend secret before exposing a generated project to a network. See [SECURITY.md](../../SECURITY.md).
 
@@ -247,7 +247,7 @@ Except for the file download endpoint, every endpoint returns: `{ code: 0, messa
 | PUT | /api/users/:id | Update user | Yes(users.edit) |
 | DELETE | /api/users/:id | Delete user | Yes(users.delete) |
 | PUT | /api/users/:id/reset-password | Reset password | Yes(users.edit) |
-| POST | /api/users/batch-role | Batch set roles | Yes(users.edit or users.assign_role) |
+| POST | /api/users/batch-role | Batch set roles | Yes(users.assign_role) |
 | PUT | /api/users/me | Update own profile | Yes |
 | PUT | /api/users/me/password | Change own password | Yes |
 

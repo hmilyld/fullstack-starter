@@ -69,9 +69,7 @@ public class UserController {
   }
 
   @PostMapping("/batch-role")
-  @SaCheckPermission(
-      value = {"users.edit", "users.assign_role"},
-      mode = SaMode.OR)
+  @SaCheckPermission("users.assign_role")
   public ApiResponse<BatchRoleResult> batchUpdateRole(
       @RequestBody @Valid BatchRoleUpdateRequest req) {
     Long currentUserId = StpUtil.getLoginIdAsLong();

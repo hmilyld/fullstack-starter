@@ -30,6 +30,7 @@ from app.core.exceptions import (
 from app.core.i18n import localize_message
 from app.core.schemas import ApiResponse
 from app.core.seed import seed_data
+from app.core.validation import describe_validation_errors
 from app.dashboard.router import router as dashboard_router
 from app.data_management.middleware import DataOperationMiddleware
 from app.data_management.router import router as data_management_router
@@ -70,7 +71,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await asyncio.to_thread(run_migrations)
     async with async_session() as session:
         try:
-            await seed_data(session)
+            await seed_data(session, with_demo_users=settings.seed_demo_data)
             await sync_catalog(session)
             await sync_menu_catalog(session)
             await get_app_state(session)
@@ -116,11 +117,16 @@ app.include_router(public_router, prefix="/api")
 async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
+    # 字段级中文提示，与 Java 的 Bean Validation 文案保持一致
+    messages = [
+        localize_message(text, request)
+        for text in describe_validation_errors(exc.errors(), request.url.path)
+    ]
     return JSONResponse(
         status_code=422,
         content=ApiResponse(
             code=-1,
-            message=localize_message("请求参数校验失败", request),
+            message="; ".join(messages),
         ).model_dump(),
     )
 

@@ -42,7 +42,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     method: 'POST',
     path: '/api/users/batch-role',
     description: '批量设置角色',
-    auth: '是(users.edit 或 users.assign_role)',
+    auth: '是(users.assign_role)',
   },
   {
     method: 'PUT',

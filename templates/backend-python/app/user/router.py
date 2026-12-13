@@ -51,7 +51,7 @@ async def change_password(
 @router.post("/batch-role")
 async def batch_update_role(
     data: BatchRoleUpdateRequest,
-    current_user: Annotated[User, Depends(require_permission("users.edit", "users.assign_role"))],
+    current_user: Annotated[User, Depends(require_permission("users.assign_role"))],
     db: DbSession,
 ) -> ApiResponse[BatchRoleResult]:
     applied = await service.batch_update_role(db, data, current_user)

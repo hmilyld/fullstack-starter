@@ -1,3 +1,6 @@
+import logging
+import secrets
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -7,8 +10,39 @@ from app.permission.models import Permission
 from app.role.models import Role, RolePermission
 from app.user.models import User
 
+logger = logging.getLogger(__name__)
 
-async def seed_data(db: AsyncSession) -> None:
+# 演示账号统一使用这个口令；README 与 notes 都按它写，改动要同步
+DEMO_PASSWORD = "123456"
+
+_ADMIN_USER = {
+    "username": "admin",
+    "name": "管理员",
+    "email": "admin@example.com",
+    "role_id": "admin",
+}
+
+_DEMO_USERS = [
+    _ADMIN_USER,
+    {"username": "zhangsan", "name": "张三", "email": "zhangsan@example.com", "role_id": "user"},
+    {"username": "lisi", "name": "李四", "email": "lisi@example.com", "role_id": "user"},
+    {"username": "wangwu", "name": "王五", "email": "wangwu@example.com", "role_id": "user"},
+    {"username": "zhaoliu", "name": "赵六", "email": "zhaoliu@example.com", "role_id": "user"},
+]
+
+
+def seed_users(*, with_demo_users: bool) -> list[tuple[dict[str, object], str]]:
+    """返回要创建的 (用户字段, 明文口令)。
+
+    开发（with_demo_users=True）创建 README 里的演示账号；生产只创建 admin，
+    口令随机生成，避免生成的项目带着已知口令上线。
+    """
+    if with_demo_users:
+        return [(dict(user), DEMO_PASSWORD) for user in _DEMO_USERS]
+    return [(dict(_ADMIN_USER), secrets.token_urlsafe(12))]
+
+
+async def seed_data(db: AsyncSession, *, with_demo_users: bool = True) -> None:
     result = await db.execute(select(User).limit(1))
     if result.scalar_one_or_none() is not None:
         return
@@ -55,19 +89,11 @@ async def seed_data(db: AsyncSession) -> None:
         for perm_code in permissions:
             db.add(RolePermission(role_id=role.id, permission_code=perm_code))
 
-    users = [
-        {"username": "admin", "name": "管理员", "email": "admin@example.com", "role_id": "admin"},
-        {"username": "zhangsan", "name": "张三", "email": "zhangsan@example.com", "role_id": "user"},
-        {"username": "lisi", "name": "李四", "email": "lisi@example.com", "role_id": "user"},
-        {"username": "wangwu", "name": "王五", "email": "wangwu@example.com", "role_id": "user"},
-        {"username": "zhaoliu", "name": "赵六", "email": "zhaoliu@example.com", "role_id": "user"},
-    ]
-
-    for user_data in users:
-        user = User(
-            **user_data,
-            password_hash=hash_password("123456"),
-        )
-        db.add(user)
+    for user_data, password in seed_users(with_demo_users=with_demo_users):
+        db.add(User(**user_data, password_hash=hash_password(password)))
+        if password != DEMO_PASSWORD:
+            logger.warning(
+                "已创建管理员 admin，初始密码: %s（仅显示一次，请登录后立即修改）", password
+            )
 
     await db.flush()
