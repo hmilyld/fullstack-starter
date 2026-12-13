@@ -269,10 +269,15 @@ public class AiModelService {
       throw new IllegalArgumentException("禁止访问元数据端点");
     }
 
-    // IP 字面量直接判定
-    java.net.InetAddress literal = parseLiteral(lower);
-    if (literal != null) {
-      assertPublicAddress(literal, lower);
+    // 只有 IP 字面量才走单地址判定；域名一律 getAllByName 全量检查。
+    // getByName 对域名会做 DNS 解析，若用它判断“是否字面量”，多 A 记录的域名
+    // 只会检查到首个地址，其余内网地址就被跳过了。
+    if (isIpLiteral(lower)) {
+      try {
+        assertPublicAddress(java.net.InetAddress.getByName(lower), lower);
+      } catch (java.net.UnknownHostException e) {
+        throw new IllegalArgumentException("API 地址格式无效");
+      }
       return;
     }
 
@@ -286,12 +291,8 @@ public class AiModelService {
     }
   }
 
-  private static java.net.InetAddress parseLiteral(String host) {
-    try {
-      return java.net.InetAddress.getByName(host);
-    } catch (java.net.UnknownHostException e) {
-      return null;
-    }
+  private static boolean isIpLiteral(String host) {
+    return host.contains(":") || host.matches("^\\d{1,3}(\\.\\d{1,3}){3}$");
   }
 
   private static void assertPublicAddress(java.net.InetAddress addr, String host) {
