@@ -57,6 +57,18 @@ public class AuditLogService {
   /** 事务提交后落库；无事务的调用（如拦截器）立即执行。 */
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
   public void onAuditRecorded(AuditEvent event) {
+    persist(event);
+  }
+
+  /** 事务回滚时，失败审计（如注册被拒）等不到提交，补录在这里，避免丢失。 */
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
+  public void onAuditRolledBack(AuditEvent event) {
+    if ("fail".equals(event.status())) {
+      persist(event);
+    }
+  }
+
+  private void persist(AuditEvent event) {
     try {
       AuditLog entry = new AuditLog();
       entry.setUserId(event.userId());

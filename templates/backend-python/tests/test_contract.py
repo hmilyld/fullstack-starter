@@ -1032,3 +1032,14 @@ async def test_ai_model_update_and_delete(client, admin_headers) -> None:
 
     missing = await client.get(f"/api/ai-models/{model_id}", headers=admin_headers)
     assert missing.json()["code"] == -1
+
+
+async def test_dashboard_trend_shape(client, admin_headers) -> None:
+    """趋势接口返回近 7 天，每天 success/failed 计数，且按日期升序。"""
+    response = await client.get("/api/dashboard/trend", headers=admin_headers)
+    data = response.json()["data"]
+    assert set(data) == {"points"}
+    assert len(data["points"]) == 7
+    assert set(data["points"][0]) == {"date", "success", "failed"}
+    dates = [entry["date"] for entry in data["points"]]
+    assert dates == sorted(dates), "points 必须按日期升序"

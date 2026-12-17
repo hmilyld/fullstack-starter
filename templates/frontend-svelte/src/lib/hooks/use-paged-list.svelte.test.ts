@@ -3,7 +3,7 @@ import { page } from "vitest/browser"
 import { render } from "vitest-browser-svelte"
 import type { ApiResponse, PaginatedData } from "#lib/types/common.js"
 
-import Harness from "./use-paged-list.test-harness.svelte"
+import Harness from "../../test/use-paged-list.test-harness.svelte"
 
 type Item = { id: string }
 type Response = ApiResponse<PaginatedData<Item>>

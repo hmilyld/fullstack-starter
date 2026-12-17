@@ -29,7 +29,14 @@ FIELD_LABELS: dict[str, dict[str, str]] = {
     },
     "roles": {"name": "角色名称"},
     "permissions": {"code": "权限编码", "name": "权限名称", "type": "权限类型"},
-    "menus": {"name": "菜单名称", "route": "路由"},
+    "menus": {
+        "name": "菜单名称",
+        "route": "路由",
+        "permissionCode": "权限编码",
+        "groupId": "分组",
+        "icon": "图标",
+        "hidden": "隐藏状态",
+    },
     "system": {"defaultLocale": "默认语言"},
     "ai-models": {
         "alias": "别名",

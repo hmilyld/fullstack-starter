@@ -8,7 +8,7 @@ import com.hmilyld.fullstack.repository.AuditLogRepository;
 import com.hmilyld.fullstack.repository.UserRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -41,7 +41,8 @@ public class DashboardService {
     LocalDate today = LocalDate.now();
     LocalDate start = today.minusDays(days - 1L);
 
-    Map<LocalDate, long[]> buckets = new HashMap<>();
+    // LinkedHashMap 保持时间顺序；HashMap 的迭代顺序是桶顺序，会把日期打乱
+    Map<LocalDate, long[]> buckets = new LinkedHashMap<>();
     for (int index = 0; index < days; index++) {
       buckets.put(start.plusDays(index), new long[2]);
     }

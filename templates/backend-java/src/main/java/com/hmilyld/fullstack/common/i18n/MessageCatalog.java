@@ -139,6 +139,7 @@ final class MessageCatalog {
           Map.entry("模型名称不能为空", "Model name is required."),
           Map.entry("API密钥不能为空", "API key is required."),
           Map.entry("角色名称不能为空", "Role name is required."),
+          Map.entry("菜单名称不能为空", "Menu name is required."),
           Map.entry("权限编码不能为空", "Permission code is required."),
           Map.entry("权限名称不能为空", "Permission name is required."),
           Map.entry("权限类型不能为空", "Permission type is required."),

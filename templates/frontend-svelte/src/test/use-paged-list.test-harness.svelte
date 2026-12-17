@@ -3,7 +3,10 @@
 
   import type { ApiResponse, PaginatedData } from "#lib/types/common.js"
 
-  import { usePagedList, type ListParams } from "./use-paged-list.svelte.js"
+  import {
+    usePagedList,
+    type ListParams,
+  } from "../lib/hooks/use-paged-list.svelte.js"
 
   let {
     fetcher,

@@ -950,5 +950,12 @@ class ContractTest {
     assertThat(point.has("date")).isTrue();
     assertThat(point.has("success")).isTrue();
     assertThat(point.has("failed")).isTrue();
+    // 图表按数组顺序绘制，日期必须严格递增（曾经用 HashMap 导致顺序错乱）
+    String previous = "";
+    for (JsonNode entry : data.get("points")) {
+      String date = entry.get("date").asText();
+      assertThat(date).as("points 必须按日期升序").isGreaterThan(previous);
+      previous = date;
+    }
   }
 }

@@ -209,6 +209,7 @@ _EN_MESSAGES: dict[str, str] = {
     "API密钥不能为空": "API key is required.",
     "API地址不能为空": "API URL is required.",
     "角色名称不能为空": "Role name is required.",
+    "菜单名称不能为空": "Menu name is required.",
     "权限编码不能为空": "Permission code is required.",
     "权限名称不能为空": "Permission name is required.",
     "权限类型不能为空": "Permission type is required.",

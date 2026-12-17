@@ -17,7 +17,7 @@ class MenuGroupUpdate(CamelModel):
 class MenuItemCreate(CamelModel):
     permission_code: str = Field(min_length=1, max_length=100)
     name: str = Field(min_length=1, max_length=100)
-    group_id: str
+    group_id: str = Field(min_length=1, max_length=100)
     route: str = Field(min_length=1, max_length=255)
     icon: str = Field(default="circle", max_length=50)
     hidden: bool = False

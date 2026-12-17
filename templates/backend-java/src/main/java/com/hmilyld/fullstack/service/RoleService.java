@@ -36,8 +36,6 @@ public class RoleService {
   @Autowired private UserRepository userRepository;
   @Autowired private SystemConfigService systemConfigService;
 
-  /** 默认角色的兜底值：系统设置未配置或指向不可用角色时使用。 */
-
   /** 允许写入 role_permissions 的权限码，来自权限目录。 */
   private static final Set<String> KNOWN_PERMISSION_CODES =
       PermissionCatalog.ALL_PERMISSIONS.stream()

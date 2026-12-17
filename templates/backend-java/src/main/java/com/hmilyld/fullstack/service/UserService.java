@@ -37,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
-  /** 唯一允许的角色名常量：管理员账号保护规则。 */
   @Autowired private UserRepository userRepository;
 
   @Autowired private RoleRepository roleRepository;
