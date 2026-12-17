@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { resetNavigation } from "@/hooks/use-navigation"
 import type { AuthUser } from "@/types/auth"
 
 type User = AuthUser
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = React.useCallback(() => {
     localStorage.removeItem("token")
     localStorage.removeItem("user")
+    resetNavigation()
     setToken(null)
     setUser(null)
   }, [])

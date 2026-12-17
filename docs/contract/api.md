@@ -2,9 +2,11 @@
 
 本文件是 `templates/backend-python` 与 `templates/backend-java` 必须共同遵守的接口契约。
 
-**唯一事实来源是前端**：`templates/frontend-react/src/types/` 与 `templates/frontend-vue/src/types/` 字节一致，
+**字段形状以前端类型为准**：`templates/frontend-react/src/types/` 与 `templates/frontend-vue/src/types/` 字节一致，
 Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字段与导出签名。它们定义了客户端期望的字段名与类型。
-本文件把这份期望翻译成后端约束，`templates/backend-python/tests/test_contract.py` 把它固化成可执行断言。
+本文件把这份期望翻译成后端语义与约束（路径、权限、错误码、分页与本地化规则），
+`templates/backend-python/tests/test_contract.py` 与 Java 的 `ContractTest` 把它固化成可执行断言。
+形状以前端类型为准，语义以本文件为准，两者都由契约测试兜底。
 
 任何一端要改契约，必须同时改：前端 `types/`、两个后端实现、本文件、以及两侧的契约测试。
 
@@ -73,13 +75,16 @@ Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字�
 |---|---|---|
 | GET | `/api/users` | `users` |
 | POST | `/api/users` | `users.create` |
-| POST | `/api/users/batch-role` | `users.edit` 或 `users.assign_role` |
+| POST | `/api/users/batch-role` | `users.assign_role` |
 | PUT | `/api/users/me` | 登录 |
 | PUT | `/api/users/me/password` | 登录 |
 | GET | `/api/users/{id}` | `users` |
 | PUT | `/api/users/{id}` | `users.edit` 或 `users.assign_role` |
 | DELETE | `/api/users/{id}` | `users.delete` |
 | PUT | `/api/users/{id}/reset-password` | `users.edit` |
+
+`GET /api/users` 支持可选查询参数 `roleId`，按角色过滤（待审核列表用它查 `pending_review`），
+可与 `search`、`page`、`pageSize` 组合；`total` 反映过滤后的总数。
 
 ### 角色 `/api/roles`
 
@@ -135,6 +140,7 @@ Svelte 模板在 `templates/frontend-svelte/src/lib/types/` 保持同一套字�
 | 方法 | 路径 | 权限 |
 |---|---|---|
 | GET | `/api/dashboard/stats` | `dashboard` |
+| GET | `/api/dashboard/trend` | `dashboard` |
 | GET | `/api/dashboard/activity` | `dashboard` |
 
 ### AI 模型 `/api/ai-models`

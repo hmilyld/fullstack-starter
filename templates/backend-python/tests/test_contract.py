@@ -49,6 +49,7 @@ CONTRACT_ENDPOINTS: set[tuple[str, str]] = {
     ("POST", "/api/system/test-email"),
     ("GET", "/api/public/config"),
     ("GET", "/api/dashboard/stats"),
+    ("GET", "/api/dashboard/trend"),
     ("GET", "/api/dashboard/activity"),
     ("GET", "/api/ai-models"),
     ("POST", "/api/ai-models"),
@@ -215,6 +216,37 @@ async def test_validation_envelope(client, admin_headers) -> None:
     payload = response.json()
     _assert_envelope(payload)
     assert payload["code"] == -1
+    # 字段级提示，与 Java 的 Bean Validation 文案一致
+    assert "用户名不能为空" in payload["message"]
+    assert "邮箱不能为空" in payload["message"]
+
+
+async def test_validation_messages_are_field_level(client, admin_headers) -> None:
+    bad_email = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={"username": "u1", "name": "N", "email": "not-an-email", "roleId": "user"},
+    )
+    assert bad_email.status_code == 422
+    assert "邮箱格式不正确" in bad_email.json()["message"]
+
+    short_password = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": "u2",
+            "name": "N",
+            "email": "u2@example.com",
+            "roleId": "user",
+            "password": "123",
+        },
+    )
+    assert short_password.status_code == 422
+    assert "密码长度不能少于6位" in short_password.json()["message"]
+
+    blank_role = await client.post("/api/roles", headers=admin_headers, json={"name": ""})
+    assert blank_role.status_code == 422
+    assert "角色名称不能为空" in blank_role.json()["message"]
 
 
 async def test_public_config_needs_no_auth(client) -> None:
@@ -272,6 +304,42 @@ async def test_update_user_role(client, admin_headers) -> None:
     payload = response.json()
     assert payload["code"] == 0, payload
     assert payload["data"]["roleId"] == "pending_review"
+
+
+async def test_batch_role_requires_assign_role(client, admin_headers) -> None:
+    """只有 users.edit 的角色不能批量改角色，避免绕过单条更新的提权限制。"""
+    role_name = _unique("editors")
+    role = await client.post(
+        "/api/roles",
+        headers=admin_headers,
+        json={"name": role_name, "permissions": ["users.edit"]},
+    )
+    role_id = role.json()["data"]["id"]
+
+    username = _unique("editor")
+    created = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": username,
+            "name": "编辑",
+            "email": f"{username}@example.com",
+            "roleId": role_id,
+            "password": "123456",
+        },
+    )
+    assert created.status_code == 200, created.text
+
+    login = await client.post(
+        "/api/auth/login", json={"account": username, "password": "123456"}
+    )
+    headers = {"Authorization": f"Bearer {login.json()['data']['token']}"}
+
+    response = await client.post(
+        "/api/users/batch-role", headers=headers, json={"userIds": [1], "roleId": "admin"}
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == -1
 
 
 # ---------------------------------------------------------------- 资源形状
@@ -787,3 +855,191 @@ async def test_import_twice_in_a_row(client, admin_headers) -> None:
         )
         assert relogin.json()["code"] == 0
         admin_headers["Authorization"] = f"Bearer {relogin.json()['data']['token']}"
+
+
+# ---------------------------------------------------------------- 写路径
+
+
+async def _create_user(client, admin_headers, prefix: str) -> dict:
+    username = _unique(prefix)
+    response = await client.post(
+        "/api/users",
+        headers=admin_headers,
+        json={
+            "username": username,
+            "name": "写路径测试",
+            "email": f"{username}@example.com",
+            "roleId": "user",
+            "password": "123456",
+        },
+    )
+    payload = response.json()
+    assert payload["code"] == 0, payload
+    return payload["data"]
+
+
+async def test_reset_password_replaces_the_old_one(client, admin_headers) -> None:
+    user = await _create_user(client, admin_headers, "reset")
+
+    response = await client.put(
+        f"/api/users/{user['id']}/reset-password",
+        headers=admin_headers,
+        json={"newPassword": "new-password-1"},
+    )
+    assert response.status_code == 200
+    assert response.json()["code"] == 0
+
+    old = await client.post(
+        "/api/auth/login", json={"account": user["username"], "password": "123456"}
+    )
+    assert old.json()["code"] == -1
+
+    new = await client.post(
+        "/api/auth/login",
+        json={"account": user["username"], "password": "new-password-1"},
+    )
+    assert new.json()["code"] == 0, new.text
+
+
+async def test_delete_user_blocks_its_login(client, admin_headers) -> None:
+    user = await _create_user(client, admin_headers, "delete")
+
+    response = await client.delete(f"/api/users/{user['id']}", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["code"] == 0
+
+    login = await client.post(
+        "/api/auth/login", json={"account": user["username"], "password": "123456"}
+    )
+    assert login.json()["code"] == -1
+
+
+async def test_user_list_filters_by_role(client, admin_headers) -> None:
+    """roleId 过滤用于待审核列表，必须与 search 组合后精确命中。"""
+    user = await _create_user(client, admin_headers, "rolefilter")
+
+    filtered = await client.get(
+        "/api/users",
+        params={"roleId": "user", "search": user["username"]},
+        headers=admin_headers,
+    )
+    data = filtered.json()["data"]
+    assert data["total"] == 1
+    assert data["list"][0]["username"] == user["username"]
+
+    pending = await client.get(
+        "/api/users",
+        params={"roleId": "pending_review", "search": user["username"]},
+        headers=admin_headers,
+    )
+    assert pending.json()["data"]["total"] == 0
+
+
+async def test_menu_group_and_item_lifecycle(client, admin_headers) -> None:
+    """菜单写路径：建分组 → 建菜单 → 删除菜单 → 删除分组。"""
+    group_response = await client.post(
+        "/api/menus/groups", headers=admin_headers, json={"name": _unique("grp")}
+    )
+    assert group_response.json()["code"] == 0, group_response.text
+    group_id = group_response.json()["data"]["id"]
+
+    code = _unique("demo")
+    item_response = await client.post(
+        "/api/menus/items",
+        headers=admin_headers,
+        json={
+            "permissionCode": code,
+            "name": "演示菜单",
+            "groupId": group_id,
+            "route": f"/demo-{code}",
+            "icon": "circle",
+        },
+    )
+    assert item_response.json()["code"] == 0, item_response.text
+
+    config = (await client.get("/api/menus", headers=admin_headers)).json()["data"]
+    group = next(item for item in config["groups"] if item["id"] == group_id)
+    assert [entry["permissionCode"] for entry in group["items"]] == [code]
+
+    deleted_item = await client.delete(f"/api/menus/items/{code}", headers=admin_headers)
+    assert deleted_item.json()["code"] == 0
+
+    deleted_group = await client.delete(
+        f"/api/menus/groups/{group_id}", headers=admin_headers
+    )
+    assert deleted_group.json()["code"] == 0
+
+    config = (await client.get("/api/menus", headers=admin_headers)).json()["data"]
+    assert all(item["id"] != group_id for item in config["groups"])
+
+
+async def test_permission_crud_lifecycle(client, admin_headers) -> None:
+    """操作权限的增改删：创建后可见、改名生效、删除后不再出现。"""
+    code = _unique("demo.act")
+    created = await client.post(
+        "/api/permissions",
+        headers=admin_headers,
+        json={
+            "code": code,
+            "name": "演示操作",
+            "type": "operation",
+            "parent": "users",
+        },
+    )
+    assert created.json()["code"] == 0, created.text
+
+    updated = await client.put(
+        f"/api/permissions/{code}",
+        headers=admin_headers,
+        json={"name": "演示操作改名"},
+    )
+    assert updated.json()["code"] == 0
+    assert updated.json()["data"]["name"] == "演示操作改名"
+
+    deleted = await client.delete(f"/api/permissions/{code}", headers=admin_headers)
+    assert deleted.json()["code"] == 0
+
+    listing = (await client.get("/api/permissions", headers=admin_headers)).json()["data"]
+    assert all(item["code"] != code for item in listing)
+
+
+async def test_ai_model_update_and_delete(client, admin_headers) -> None:
+    """AI 模型的更新与删除：改名描述生效，删除后查询失败。"""
+    alias = _unique("model")
+    created = await client.post(
+        "/api/ai-models",
+        headers=admin_headers,
+        json={
+            "alias": alias,
+            "modelName": "gpt-test",
+            "apiUrl": "https://example.com/v1",
+            "apiKey": "sk-1234567890abcdef",
+        },
+    )
+    assert created.json()["code"] == 0, created.text
+    model_id = created.json()["data"]["id"]
+
+    updated = await client.put(
+        f"/api/ai-models/{model_id}",
+        headers=admin_headers,
+        json={"description": "新描述"},
+    )
+    assert updated.json()["code"] == 0
+    assert updated.json()["data"]["description"] == "新描述"
+
+    deleted = await client.delete(f"/api/ai-models/{model_id}", headers=admin_headers)
+    assert deleted.json()["code"] == 0
+
+    missing = await client.get(f"/api/ai-models/{model_id}", headers=admin_headers)
+    assert missing.json()["code"] == -1
+
+
+async def test_dashboard_trend_shape(client, admin_headers) -> None:
+    """趋势接口返回近 7 天，每天 success/failed 计数，且按日期升序。"""
+    response = await client.get("/api/dashboard/trend", headers=admin_headers)
+    data = response.json()["data"]
+    assert set(data) == {"points"}
+    assert len(data["points"]) == 7
+    assert set(data["points"][0]) == {"date", "success", "failed"}
+    dates = [entry["date"] for entry in data["points"]]
+    assert dates == sorted(dates), "points 必须按日期升序"

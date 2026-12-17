@@ -56,6 +56,18 @@ jobs:
       - name: Verify design spec matches templates
         run: pnpm run sync:design:check
 
+      - name: Verify locale keys match across templates
+        run: pnpm run sync:locales:check
+
+      - name: Verify README screenshots match the docs site
+        run: pnpm run sync:screenshots:check
+
+      - name: Verify the generated README API table matches the contract
+        run: pnpm run sync:api-docs:check
+
+      - name: Verify the localized message catalogs agree
+        run: pnpm run sync:messages:check
+
       - name: Verify version consistency
         run: pnpm run sync:version:check
 
@@ -94,6 +106,9 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Format check
+        run: npm run format:check
+
       - name: Unit tests
         run: npm test
 
@@ -104,8 +119,11 @@ jobs:
         if: matrix.check
         run: npm run check
 
-      - name: Header dropdown regression
-        run: npx playwright test e2e/header-menu.spec.ts
+      - name: Type-check e2e
+        run: npm run typecheck:e2e
+
+      - name: End-to-end tests
+        run: npx playwright test
 
       - name: Build
         run: npm run build

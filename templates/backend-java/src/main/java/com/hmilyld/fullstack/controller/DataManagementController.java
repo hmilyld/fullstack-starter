@@ -3,14 +3,13 @@ package com.hmilyld.fullstack.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
 import com.hmilyld.fullstack.common.ApiResponse;
-import com.hmilyld.fullstack.common.i18n.MessageResolver;
-import com.hmilyld.fullstack.data.DataImportExecutor;
-import com.hmilyld.fullstack.data.DataOperationState;
+import com.hmilyld.fullstack.data.DataImportService;
+import com.hmilyld.fullstack.dto.DataImportJobResponse;
+import com.hmilyld.fullstack.dto.DataImportStatusResponse;
 import com.hmilyld.fullstack.service.DataManagementService;
-import jakarta.annotation.PostConstruct;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -24,20 +23,13 @@ import org.springframework.web.multipart.MultipartFile;
 public class DataManagementController {
 
   @Autowired private DataManagementService dataManagementService;
-  @Autowired private DataOperationState operationState;
-  @Autowired private DataImportExecutor importExecutor;
-  @Autowired private MessageResolver messageResolver;
-
-  @PostConstruct
-  public void cleanupStaleFiles() {
-    dataManagementService.clearStaleFiles();
-  }
+  @Autowired private DataImportService dataImportService;
 
   @PostMapping("/export")
   @SaCheckPermission("data_management.export")
   public ResponseEntity<FileSystemResource> exportData() throws Exception {
-    DataManagementService.ExportResult result = dataManagementService.createExport();
-    java.util.concurrent.CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.HOURS)
+    var result = dataManagementService.createExport();
+    CompletableFuture.delayedExecutor(1, TimeUnit.HOURS)
         .execute(
             () -> {
               try {
@@ -59,66 +51,16 @@ public class DataManagementController {
   @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @ResponseStatus(org.springframework.http.HttpStatus.ACCEPTED)
   @SaCheckPermission("data_management.import")
-  public ApiResponse<Map<String, Object>> importData(
+  public ApiResponse<DataImportJobResponse> importData(
       @RequestPart("file") MultipartFile file, @RequestParam("password") String password)
       throws Exception {
     Long ownerId = Long.parseLong(StpUtil.getLoginId().toString());
-    DataOperationState.ImportJob job = operationState.beginJob(ownerId);
-    if (job == null) {
-      return ApiResponse.error(messageResolver.localize("数据操作正在进行，请稍后重试"));
-    }
-    Path upload;
-    try {
-      upload = dataManagementService.writeUpload(file.getInputStream(), file.getSize());
-    } catch (Exception exception) {
-      operationState.finishJob(
-          job,
-          "failed",
-          exception.getMessage() == null || exception.getMessage().isBlank()
-              ? "导入文件写入失败"
-              : exception.getMessage());
-      throw exception;
-    }
-
-    importExecutor.submit(
-        () -> {
-          job.markRunning();
-          try {
-            dataManagementService.restore(upload, password);
-            operationState.finishJob(job, "success", "导入完成，请重新登录");
-          } catch (Exception exception) {
-            String message =
-                exception.getMessage() == null || exception.getMessage().isBlank()
-                    ? "导入失败"
-                    : exception.getMessage();
-            operationState.finishJob(job, "failed", message);
-          } finally {
-            try {
-              Files.deleteIfExists(upload);
-            } catch (Exception ignored) {
-              // Stale temporary files are cleaned on the next startup.
-            }
-          }
-        });
-
-    return ApiResponse.success(
-        Map.of("jobId", job.id(), "jobToken", job.token(), "status", job.status()));
+    return ApiResponse.success(dataImportService.submit(ownerId, file, password));
   }
 
   @GetMapping("/import/{jobId}")
-  public ApiResponse<Map<String, Object>> importStatus(
+  public ApiResponse<DataImportStatusResponse> importStatus(
       @PathVariable String jobId, @RequestHeader("X-Import-Job-Token") String jobToken) {
-    DataOperationState.ImportJob job = operationState.getJob(jobId, jobToken);
-    if (job == null) return ApiResponse.error(messageResolver.localize("导入任务不存在"));
-    return ApiResponse.success(
-        Map.of(
-            "id",
-            job.id(),
-            "status",
-            job.status(),
-            "message",
-            job.message(),
-            "progress",
-            job.progress()));
+    return ApiResponse.success(dataImportService.status(jobId, jobToken));
   }
 }

@@ -9,6 +9,7 @@ from app.core import audit
 from app.core.app_state import get_app_state
 from app.core.deps import PermissionSet, load_permissions
 from app.core.exceptions import AppError
+from app.core.roles import ADMIN_ROLE_ID, DEFAULT_ROLE_ID
 from app.core.security import create_access_token
 from app.system.service import get_config
 from app.user.models import User
@@ -21,13 +22,23 @@ from app.user.service import (
 from app.user.tokens import bump_token_version
 
 PENDING_REVIEW_ROLE_ID = "pending_review"
-ADMIN_ROLE_ID = "admin"
-DEFAULT_ROLE_ID = "user"
 
 # 简易速率限制：{key: [timestamp, ...]}
 _rate_limit_store: dict[str, list[float]] = {}
 RATE_LIMIT_MAX = 5
 RATE_LIMIT_WINDOW = 60  # 秒
+# 超过这个数量时清理过期 key，避免被大量 IP 撞库时字典无限增长
+_RATE_LIMIT_PRUNE_THRESHOLD = 1000
+
+
+def _prune_rate_limit_store(now: float) -> None:
+    expired = [
+        key
+        for key, stamps in _rate_limit_store.items()
+        if not any(now - stamp < RATE_LIMIT_WINDOW for stamp in stamps)
+    ]
+    for key in expired:
+        _rate_limit_store.pop(key, None)
 
 
 def is_rate_limited(key: str) -> bool:
@@ -39,6 +50,8 @@ def is_rate_limited(key: str) -> bool:
         return True
     recent.append(now)
     _rate_limit_store[key] = recent
+    if len(_rate_limit_store) > _RATE_LIMIT_PRUNE_THRESHOLD:
+        _prune_rate_limit_store(now)
     return False
 
 

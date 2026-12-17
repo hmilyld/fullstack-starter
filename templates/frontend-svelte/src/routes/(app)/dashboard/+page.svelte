@@ -1,5 +1,4 @@
 <script lang="ts">
-  /* eslint-disable svelte/prefer-svelte-reactivity -- Set/Map/Date 只用于不可变副本或纯计算，不承载响应式状态 */
   import { onMount } from "svelte"
   import { resolve } from "$app/paths"
   import {
@@ -32,16 +31,19 @@
     CardTitle,
   } from "#lib/components/ui/card/index.js"
   import { Skeleton } from "#lib/components/ui/skeleton/index.js"
-  import { getAuditLogs } from "#lib/api/audit-log.js"
   import {
     getDashboardActivity,
     getDashboardStats,
+    getDashboardTrend,
   } from "#lib/api/dashboard.js"
   import { locale, t } from "#lib/i18n.js"
   import { auth } from "#lib/stores/auth.svelte.js"
   import { cn } from "#lib/utils.js"
-  import type { AuditLog } from "#lib/types/audit-log.js"
-  import type { ActivityItem, DashboardStats } from "#lib/types/dashboard.js"
+  import type {
+    ActivityItem,
+    DashboardStats,
+    TrendPointDto,
+  } from "#lib/types/dashboard.js"
   import { siteConfig } from "#lib/stores/site-config.svelte.js"
 
   const QUICK_LINKS = [
@@ -84,23 +86,12 @@
 
   let stats = $state<DashboardStats | null>(null)
   let activity = $state<ActivityItem[]>([])
-  let logs = $state<AuditLog[]>([])
+  let trendPoints = $state<TrendPointDto[]>([])
   let loading = $state(true)
   let trendLoading = $state(true)
   let error = $state<string | null>(null)
 
   const canReadAudit = $derived(auth.hasPermission("audit_logs"))
-
-  function startOfDay(date: Date) {
-    const next = new Date(date)
-    next.setHours(0, 0, 0, 0)
-    return next
-  }
-
-  function toLocalInput(date: Date) {
-    const pad = (value: number) => String(value).padStart(2, "0")
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  }
 
   function trendLabel(day: Date, locale: string) {
     if (locale === "zh-CN") return `${day.getMonth() + 1}/${day.getDate()}`
@@ -110,37 +101,20 @@
     }).format(day)
   }
 
-  function buildTrend(records: AuditLog[], locale: string): TrendPoint[] {
-    const today = startOfDay(new Date())
-    const days = Array.from({ length: 7 }, (_, index) => {
-      const day = new Date(today)
-      day.setDate(today.getDate() - (6 - index))
-      return day
+  /** 服务端已按天聚合；这里只补展示用的标签 */
+  function buildTrend(points: TrendPointDto[], locale: string): TrendPoint[] {
+    return points.map((point) => {
+      const day = new Date(`${point.date}T00:00:00`)
+      return {
+        label: trendLabel(day, locale),
+        success: point.success,
+        failed: point.failed,
+        total: point.success + point.failed,
+      }
     })
-
-    const points = days.map((day) => ({
-      label: trendLabel(day, locale),
-      success: 0,
-      failed: 0,
-      total: 0,
-    }))
-
-    for (const log of records) {
-      const created = new Date(log.createdAt)
-      if (Number.isNaN(created.getTime())) continue
-      const index = days.findIndex(
-        (day) => day.getTime() === startOfDay(created).getTime()
-      )
-      if (index < 0) continue
-      points[index].total += 1
-      if (log.status === "success") points[index].success += 1
-      else points[index].failed += 1
-    }
-
-    return points
   }
 
-  const trend = $derived(buildTrend(logs, $locale))
+  const trend = $derived(buildTrend(trendPoints, $locale))
   const weekTotal = $derived(trend.reduce((sum, point) => sum + point.total, 0))
   const weekSuccess = $derived(
     trend.reduce((sum, point) => sum + point.success, 0)
@@ -199,20 +173,15 @@
     loading = true
     error = null
 
-    const firstDay = startOfDay(new Date())
-    firstDay.setDate(firstDay.getDate() - 6)
-
-    const [statsRes, activityRes, auditRes] = await Promise.all([
+    const [statsRes, activityRes, trendRes] = await Promise.all([
       getDashboardStats(),
       getDashboardActivity(),
-      canReadAudit
-        ? getAuditLogs({ startTime: toLocalInput(firstDay), pageSize: 500 })
-        : Promise.resolve(null),
+      canReadAudit ? getDashboardTrend() : Promise.resolve(null),
     ])
 
     if (statsRes.code === 0) stats = statsRes.data
     if (activityRes.code === 0) activity = activityRes.data
-    if (auditRes && auditRes.code === 0) logs = auditRes.data.list
+    if (trendRes && trendRes.code === 0) trendPoints = trendRes.data.points
     if (statsRes.code !== 0 || activityRes.code !== 0) {
       error =
         statsRes.message || activityRes.message || $t("dashboard.loadFailed")

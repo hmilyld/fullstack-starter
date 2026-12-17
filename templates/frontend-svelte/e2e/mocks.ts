@@ -146,6 +146,18 @@ export async function mockApi(page: Page) {
             revenue: "¥0",
             growth: "+0%",
           })
+        case "/api/dashboard/trend":
+          return ok({
+            points: [
+              { date: "2026-12-07", success: 2, failed: 0 },
+              { date: "2026-12-08", success: 1, failed: 1 },
+              { date: "2026-12-09", success: 3, failed: 0 },
+              { date: "2026-12-10", success: 0, failed: 1 },
+              { date: "2026-12-11", success: 4, failed: 0 },
+              { date: "2026-12-12", success: 2, failed: 2 },
+              { date: "2026-12-13", success: 5, failed: 0 },
+            ],
+          })
         case "/api/dashboard/activity":
           return ok([])
         case "/api/system/config":

@@ -46,9 +46,7 @@ import { useUrlPage } from "@/hooks/use-url-list-state"
 import { formatDateTimeInput, type DateTimeLocale } from "@/lib/date-time"
 import { formatDateTime } from "@/lib/format"
 import type { AuditFilterKey, AuditFilters, AuditLog } from "@/types/audit-log"
-
-const DEFAULT_PAGE_SIZE = 10
-const PAGE_SIZE_OPTIONS = [10, 20, 50]
+import { WIDE_PAGINATION } from "@/lib/pagination"
 
 const EMPTY_FILTERS: AuditFilters = {
   userId: "",
@@ -81,7 +79,7 @@ export function AuditLogPage() {
   const { page, setPage } = useUrlPage()
   const [draft, setDraft] = React.useState<AuditFilters>(query)
   const [filterOpen, setFilterOpen] = React.useState(false)
-  const [pageSize, setPageSize] = React.useState(DEFAULT_PAGE_SIZE)
+  const [pageSize, setPageSize] = React.useState(WIDE_PAGINATION.pageSize)
   const list = usePagedList<AuditLog, AuditFilters>({
     fetcher: getAuditLogs,
     params: query,
@@ -334,7 +332,7 @@ export function AuditLogPage() {
               total={list.total}
               itemLabel={t("auditLogPage.entityName")}
               pageSize={pageSize}
-              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              pageSizeOptions={WIDE_PAGINATION.options}
               onPageSizeChange={(size) => {
                 setPageSize(size)
                 setPage(1)

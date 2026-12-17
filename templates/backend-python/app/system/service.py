@@ -1,6 +1,8 @@
 """系统设置领域：配置读写与测试邮件。"""
 
+import asyncio
 import smtplib
+from dataclasses import dataclass
 from email.mime.text import MIMEText
 
 from sqlalchemy import select
@@ -79,6 +81,43 @@ def public_out(config: SystemConfig) -> PublicConfigOut:
     )
 
 
+@dataclass(frozen=True)
+class SmtpSettings:
+    """SMTP 连接参数快照，供线程内使用，避免跨线程读取 ORM 对象。"""
+
+    host: str
+    port: int
+    use_ssl: bool
+    username: str
+    password: str
+    from_email: str
+
+
+def _send_email_blocking(settings: SmtpSettings, email: str, raw_message: str) -> None:
+    """同步 SMTP 发送；调用方用 asyncio.to_thread 包住，避免阻塞事件循环。"""
+    try:
+        if settings.use_ssl:
+            server = smtplib.SMTP_SSL(settings.host, settings.port, timeout=SMTP_TIMEOUT_SECONDS)
+        else:
+            server = smtplib.SMTP(settings.host, settings.port, timeout=SMTP_TIMEOUT_SECONDS)
+            server.starttls()
+        try:
+            server.login(settings.username, settings.password)
+            server.sendmail(settings.from_email, [email], raw_message)
+        finally:
+            server.quit()
+    except smtplib.SMTPAuthenticationError as exc:
+        raise AppError("SMTP认证失败，请检查用户名和密码") from exc
+    except smtplib.SMTPConnectError as exc:
+        raise AppError("无法连接到SMTP服务器，请检查服务器地址和端口") from exc
+    except TimeoutError as exc:
+        raise AppError("SMTP连接超时，请检查网络或服务器配置") from exc
+    except smtplib.SMTPException as exc:
+        raise AppError(f"邮件发送失败: {exc}") from exc
+    except OSError as exc:
+        raise AppError(f"发送测试邮件时出错: {exc}") from exc
+
+
 async def send_test_email(db: AsyncSession, email: str) -> None:
     config = await get_config(db)
 
@@ -94,24 +133,12 @@ async def send_test_email(db: AsyncSession, email: str) -> None:
     message["From"] = f"{config.smtp_from_name} <{config.smtp_from_email}>"
     message["To"] = email
 
-    try:
-        if config.smtp_use_ssl:
-            server = smtplib.SMTP_SSL(config.smtp_host, config.smtp_port, timeout=SMTP_TIMEOUT_SECONDS)
-        else:
-            server = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=SMTP_TIMEOUT_SECONDS)
-            server.starttls()
-        try:
-            server.login(config.smtp_username, config.smtp_password)
-            server.sendmail(config.smtp_from_email, [email], message.as_string())
-        finally:
-            server.quit()
-    except smtplib.SMTPAuthenticationError as exc:
-        raise AppError("SMTP认证失败，请检查用户名和密码") from exc
-    except smtplib.SMTPConnectError as exc:
-        raise AppError("无法连接到SMTP服务器，请检查服务器地址和端口") from exc
-    except TimeoutError as exc:
-        raise AppError("SMTP连接超时，请检查网络或服务器配置") from exc
-    except smtplib.SMTPException as exc:
-        raise AppError(f"邮件发送失败: {exc}") from exc
-    except OSError as exc:
-        raise AppError(f"发送测试邮件时出错: {exc}") from exc
+    settings = SmtpSettings(
+        host=config.smtp_host,
+        port=config.smtp_port,
+        use_ssl=config.smtp_use_ssl,
+        username=config.smtp_username,
+        password=config.smtp_password,
+        from_email=config.smtp_from_email,
+    )
+    await asyncio.to_thread(_send_email_blocking, settings, email, message.as_string())

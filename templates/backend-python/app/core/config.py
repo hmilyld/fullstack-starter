@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     data_tmp_dir: str = "./data/tmp"
     max_import_size_bytes: int = 1024 * 1024 * 1024
 
+    # Seed data: development seeds 123456 demo accounts; with SEED_DEMO_DATA=false
+    # only admin is created, with a random password printed once at startup
+    seed_demo_data: bool = True
+
     # 审计日志排除路径（前缀匹配），如认证接口由业务显式记录
     audit_exclude_paths: list[str] = ["/api/auth"]
 

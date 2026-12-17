@@ -8,13 +8,17 @@ const NAVIGATION_REFRESH_EVENT = "navigation-refresh"
 const groups = ref<NavigationGroup[]>([])
 const loaded = ref(false)
 let inflight: Promise<void> | null = null
+// 每次 reset 递增；更早发出的请求即使后到也不能再写状态
+let generation = 0
 
 async function load(force = false): Promise<void> {
   if (inflight) return inflight
   if (loaded.value && !force) return
 
+  const current = ++generation
   inflight = getNavigation()
     .then((response) => {
+      if (current !== generation) return
       if (response.code === 0) groups.value = response.data
       loaded.value = true
     })
@@ -22,10 +26,18 @@ async function load(force = false): Promise<void> {
       // 导航不是关键路径，失败时保留上一次结果
     })
     .finally(() => {
-      inflight = null
+      if (current === generation) inflight = null
     })
 
   return inflight
+}
+
+/** 退出登录时清空导航缓存，避免下一位用户看到上一位用户的菜单 */
+export function resetNavigation() {
+  generation += 1
+  groups.value = []
+  loaded.value = false
+  inflight = null
 }
 
 /** 侧边栏与命令面板共用的导航数据 */

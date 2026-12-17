@@ -1,5 +1,8 @@
 package com.hmilyld.fullstack.service;
 
+import static com.hmilyld.fullstack.common.Roles.ADMIN_ROLE_ID;
+import static com.hmilyld.fullstack.common.Roles.DEFAULT_ROLE_ID;
+
 import cn.dev33.satoken.stp.StpUtil;
 import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.ConflictException;
@@ -14,6 +17,7 @@ import com.hmilyld.fullstack.dto.UserCreateRequest;
 import com.hmilyld.fullstack.dto.UserResponse;
 import com.hmilyld.fullstack.dto.UserUpdateRequest;
 import com.hmilyld.fullstack.entity.User;
+import com.hmilyld.fullstack.repository.RoleRepository;
 import com.hmilyld.fullstack.repository.UserRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,24 +37,31 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
-  /** 唯一允许的角色名常量：管理员账号保护规则。 */
-  public static final String ADMIN_ROLE_ID = "admin";
-
-  public static final String DEFAULT_ROLE_ID = "user";
-
   @Autowired private UserRepository userRepository;
+
+  @Autowired private RoleRepository roleRepository;
 
   @Autowired private TokenVersionService tokenVersionService;
 
   private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-  public ApiResponse<PageResult<UserResponse>> getUsers(String search, int page, int pageSize) {
+  /** 写入 users.role_id 前确认角色存在，避免出现没有权限的悬空账号。 */
+  private void requireRoleExists(String roleId) {
+    if (roleId != null && roleRepository.findById(roleId).isEmpty()) {
+      throw new InvalidOperationException("角色不存在");
+    }
+  }
+
+  public ApiResponse<PageResult<UserResponse>> getUsers(
+      String search, int page, int pageSize, String roleId) {
     page = Math.max(1, page);
     pageSize = Math.min(100, Math.max(1, pageSize));
 
     Page<User> userPage =
         userRepository.search(
-            search, PageRequest.of(page - 1, pageSize, Sort.by("id").ascending()));
+            search,
+            roleId == null ? "" : roleId,
+            PageRequest.of(page - 1, pageSize, Sort.by("id").ascending()));
 
     PageResult<UserResponse> result =
         new PageResult<>(
@@ -80,6 +91,7 @@ public class UserService {
         && !StpUtil.hasPermission("users.assign_role")) {
       throw new ForbiddenException();
     }
+    requireRoleExists(req.getRoleId());
 
     User user = new User();
     user.setUsername(req.getUsername());
@@ -113,7 +125,27 @@ public class UserService {
       if (!StpUtil.hasPermission("users.assign_role")) {
         throw new ForbiddenException();
       }
+      requireRoleExists(req.getRoleId());
       user.setRoleId(req.getRoleId());
+    }
+
+    if (req.getUsername() != null && !req.getUsername().equals(user.getUsername())) {
+      userRepository
+          .findByUsername(req.getUsername())
+          .filter(existing -> !existing.getId().equals(user.getId()))
+          .ifPresent(
+              existing -> {
+                throw new ConflictException("用户名已存在");
+              });
+    }
+    if (req.getEmail() != null && !req.getEmail().equals(user.getEmail())) {
+      userRepository
+          .findByEmail(req.getEmail())
+          .filter(existing -> !existing.getId().equals(user.getId()))
+          .ifPresent(
+              existing -> {
+                throw new ConflictException("邮箱已被注册");
+              });
     }
 
     if (req.getUsername() != null) user.setUsername(req.getUsername());
@@ -162,6 +194,7 @@ public class UserService {
   @Transactional
   public ApiResponse<BatchRoleResult> batchUpdateRole(
       BatchRoleUpdateRequestHolder req, Long currentUserId) {
+    requireRoleExists(req.roleId());
     int applied = 0;
     for (Long userId : req.userIds()) {
       User user = userRepository.findById(userId).orElse(null);

@@ -26,6 +26,14 @@ final class MessageCatalog {
           Map.entry("登录状态已失效，请重新登录", "Your session has expired. Please sign in again."),
           // 通用错误
           Map.entry("服务器内部错误", "Internal server error."),
+          Map.entry("请求参数校验失败", "Request validation failed."),
+          Map.entry("正在校验并恢复数据", "Validating and restoring data."),
+          Map.entry("导入完成，请重新登录", "Import complete. Please sign in again."),
+          Map.entry("无法连接到服务器，请检查API地址", "Cannot connect to the server. Check the API URL."),
+          Map.entry(
+              "SMTP连接超时，请检查网络或服务器配置",
+              "SMTP connection timed out. Check the network or server configuration."),
+          Map.entry("服务器返回空响应", "The server returned an empty response."),
           Map.entry("系统正在导入数据，请稍后重试", "Data import is in progress. Please try again later."),
           Map.entry("数据操作正在进行，请稍后重试", "A data operation is in progress. Please try again later."),
           // 登录 / 注册
@@ -131,6 +139,7 @@ final class MessageCatalog {
           Map.entry("模型名称不能为空", "Model name is required."),
           Map.entry("API密钥不能为空", "API key is required."),
           Map.entry("角色名称不能为空", "Role name is required."),
+          Map.entry("菜单名称不能为空", "Menu name is required."),
           Map.entry("权限编码不能为空", "Permission code is required."),
           Map.entry("权限名称不能为空", "Permission name is required."),
           Map.entry("权限类型不能为空", "Permission type is required."),
@@ -147,6 +156,12 @@ final class MessageCatalog {
           new PatternMessage(Pattern.compile("^数据表结构不一致: (.+)$"), "Table schema mismatch: {0}"),
           new PatternMessage(
               Pattern.compile("^数据表列名非法: (.+)$"), "Invalid column name in table: {0}"),
+          new PatternMessage(
+              Pattern.compile("^连接成功，响应时间: (\\d+)ms$"), "Connected, response time: {0} ms"),
+          new PatternMessage(
+              Pattern.compile("^连接超时 \\(\\d+ms\\)，请检查API地址是否正确$"),
+              "Connection timed out. Check the API URL."),
+          new PatternMessage(Pattern.compile("^测试失败: (.+)$"), "Test failed: {0}"),
           new PatternMessage(
               Pattern.compile("^数据字段不一致: (.+)$"), "Data field mismatch in table: {0}"),
           new PatternMessage(

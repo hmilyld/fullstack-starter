@@ -1,35 +1,5 @@
 import type { MenuConfig } from "#lib/types/menu.js"
 
-export type MenuDragData =
-  | { type: "group"; groupId: string; index: number }
-  | {
-      type: "item"
-      groupId: string
-      index: number
-      permissionCode: string
-    }
-  | { type: "group-drop"; groupId: string; index: number }
-
-export type MenuDragSource = {
-  type: "group" | "item"
-  initialIndex: number
-  index: number
-  groupId: string
-  permissionCode?: string
-  initialGroup?: string
-  group?: string
-}
-
-export type MenuDragTarget = {
-  type: "group" | "item" | "group-drop"
-  groupId: string
-  index: number
-}
-
-export const groupSortableId = (groupId: string) => `group:${groupId}`
-export const itemSortableId = (groupId: string, permissionCode: string) =>
-  `item:${groupId}:${permissionCode}`
-
 export function cloneMenuConfig(config: MenuConfig): MenuConfig {
   return {
     version: config.version,
@@ -108,87 +78,59 @@ export function moveMenuItem(
 }
 
 /**
- * 应用一次拖拽结果。
- * 同组使用 sortable 提供的 index；跨组使用目标项/分组 drop zone 的 index。
- * 空分组或拖到分组内容底部时，使用 items.length 追加。
+ * 把菜单项拖到目标位置。
+ *
+ * 同组时目标下标在移除源项后会前移一位，因此 `from < to` 时要插到 `to - 1`；
+ * 跨组或拖到分组空白处则直接插到 `to`。统一语义：落在目标项之前。
  */
-export function applyMenuDrag(
+export function applyItemDrop(
   config: MenuConfig,
-  source: MenuDragSource,
-  target?: MenuDragTarget
+  source: { groupId: string; permissionCode: string },
+  targetGroupId: string,
+  targetCode: string | null
 ): MenuConfig {
   const next = cloneMenuConfig(config)
-  const sourceGroupId = source.initialGroup ?? source.groupId
-  const targetGroupId = source.group ?? target?.groupId ?? sourceGroupId
-  const nextGroupIndex =
-    targetGroupId !== sourceGroupId && target
-      ? target.type === "group"
-        ? Number.MAX_SAFE_INTEGER
-        : target.index
-      : source.index
-
-  if (source.type === "group") {
-    if (source.initialIndex === source.index) {
-      return normalizeMenuConfig(next)
-    }
-    return normalizeMenuConfig({
-      ...next,
-      groups: arrayMove(next.groups, source.initialIndex, source.index),
-    })
-  }
-
-  if (source.type !== "item" || !source.permissionCode) {
-    return normalizeMenuConfig(next)
-  }
-
-  const sourceGroup = next.groups.find((group) => group.id === sourceGroupId)
+  const sourceGroup = next.groups.find((group) => group.id === source.groupId)
   const targetGroup = next.groups.find((group) => group.id === targetGroupId)
-  if (!sourceGroup || !targetGroup) return normalizeMenuConfig(next)
+  if (!sourceGroup || !targetGroup) return config
 
-  const item = sourceGroup.items.find(
-    (candidate) => candidate.permissionCode === source.permissionCode
+  const from = sourceGroup.items.findIndex(
+    (item) => item.permissionCode === source.permissionCode
   )
-  if (!item) return normalizeMenuConfig(next)
+  if (from < 0) return config
 
-  if (sourceGroup.id === targetGroup.id) {
-    if (source.initialIndex === nextGroupIndex) {
-      return normalizeMenuConfig(next)
-    }
-    return normalizeMenuConfig({
-      ...next,
-      groups: next.groups.map((group) =>
-        group.id === sourceGroup.id
-          ? {
-              ...group,
-              items: arrayMove(
-                group.items,
-                source.initialIndex,
-                nextGroupIndex
-              ),
-            }
-          : group
-      ),
-    })
+  let to = targetGroup.items.length
+  if (targetCode) {
+    const found = targetGroup.items.findIndex(
+      (item) => item.permissionCode === targetCode
+    )
+    if (found >= 0) to = found
   }
 
-  return normalizeMenuConfig({
-    ...next,
-    groups: next.groups.map((group) => {
-      if (group.id === sourceGroup.id) {
-        return {
-          ...group,
-          items: group.items.filter(
-            (candidate) => candidate.permissionCode !== source.permissionCode
-          ),
-        }
-      }
-      if (group.id === targetGroup.id) {
-        const items = [...group.items]
-        const targetIndex = nextGroupIndex < 0 ? items.length : nextGroupIndex
-        items.splice(targetIndex, 0, item)
-        return { ...group, items }
-      }
-      return group
-    }),
-  })
+  const [item] = sourceGroup.items.splice(from, 1)
+  item.groupId = targetGroup.id
+  const sameGroup = sourceGroup.id === targetGroup.id
+  const insertAt = sameGroup && from < to ? to - 1 : to
+  targetGroup.items.splice(
+    Math.min(insertAt, targetGroup.items.length),
+    0,
+    item
+  )
+  return normalizeMenuConfig(next)
+}
+
+/** 把分组拖到目标分组的位置（同样落在目标之前）。 */
+export function applyGroupDrop(
+  config: MenuConfig,
+  groupId: string,
+  targetGroupId: string
+): MenuConfig {
+  const next = cloneMenuConfig(config)
+  const from = next.groups.findIndex((group) => group.id === groupId)
+  const to = next.groups.findIndex((group) => group.id === targetGroupId)
+  if (from < 0 || to < 0 || from === to) return config
+  const [group] = next.groups.splice(from, 1)
+  // 同上：向下拖动时目标下标前移一位，统一插到目标之前
+  next.groups.splice(from < to ? to - 1 : to, 0, group)
+  return normalizeMenuConfig(next)
 }

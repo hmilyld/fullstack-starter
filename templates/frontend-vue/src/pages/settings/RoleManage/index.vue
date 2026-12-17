@@ -46,9 +46,7 @@ import RolePermissionPicker from "@/pages/settings/RoleManage/RolePermissionPick
 import type { Permission } from "@/types/permission"
 import type { Role } from "@/types/role"
 import { translateOr } from "@/lib/label"
-
-const DEFAULT_PAGE_SIZE = 8
-const PAGE_SIZE_OPTIONS = [8, 16, 32]
+import { COMPACT_PAGINATION } from "@/lib/pagination"
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -58,7 +56,7 @@ function roleLabel(role: Role) {
   return translateOr(`roles.${role.id}`, role.name)
 }
 
-const pageSize = ref(DEFAULT_PAGE_SIZE)
+const pageSize = ref(COMPACT_PAGINATION.pageSize)
 const { search, page, setSearch, setPage } = useUrlListState()
 const debouncedSearch = useDebouncedValue(search)
 
@@ -276,7 +274,7 @@ const hasRoles = computed(() => roles.value.length > 0)
           :total="total"
           :item-label="t('rolesPage.entityName')"
           :page-size="pageSize"
-          :page-size-options="PAGE_SIZE_OPTIONS"
+          :page-size-options="COMPACT_PAGINATION.options"
           @page-change="setListPage"
           @page-size-change="
             (size) => {

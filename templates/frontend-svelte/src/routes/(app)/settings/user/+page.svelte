@@ -111,6 +111,7 @@
   onMount(async () => {
     const res = await getRoles({ pageSize: 100 })
     if (res.code === 0) roles = res.data.list
+    else toast.error(res.message || $t("common.loadFailed"))
   })
 
   let editOpen = $state(false)
@@ -224,14 +225,30 @@
     pendingOpen = true
     pendingLoading = true
     selectedPending = new Set()
-    const res = await getUsers({ pageSize: 100 })
-    if (res.code === 0) {
-      pendingUsers = res.data.list.filter(
-        (user) => user.roleId === "pending_review"
-      )
-    } else {
-      toast.error(res.message || $t("users.toasts.pendingLoadFailed"))
+    const first = await getUsers({
+      roleId: "pending_review",
+      pageSize: 100,
+      page: 1,
+    })
+    if (first.code !== 0) {
+      toast.error(first.message || $t("users.toasts.pendingLoadFailed"))
+      pendingLoading = false
+      return
     }
+    // 待审核超过一页时继续拉取，避免只看到最早的 100 个
+    let users = first.data.list
+    let page = 1
+    while (users.length < first.data.total && page < 20) {
+      page += 1
+      const next = await getUsers({
+        roleId: "pending_review",
+        pageSize: 100,
+        page,
+      })
+      if (next.code !== 0) break
+      users = users.concat(next.data.list)
+    }
+    pendingUsers = users
     pendingLoading = false
   }
 

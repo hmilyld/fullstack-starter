@@ -8,13 +8,14 @@ from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import InvalidOperationError, NotFoundError
 from app.core.pagination import Pagination
+from app.core.roles import DEFAULT_ROLE_ID
+from app.permission.models import Permission
 from app.role.models import Role, RolePermission
 from app.role.schemas import RoleCreate, RoleOut, RoleUpdate
 from app.system.models import SystemConfig
 from app.user.models import User
 
 # 默认角色的兜底值：system_config 未配置或指向不可用角色时使用
-DEFAULT_ROLE_ID = "user"
 CONFIG_ID = 1
 
 
@@ -69,12 +70,23 @@ async def get_role(db: AsyncSession, role_id: str) -> Role:
 
 
 async def _replace_permissions(db: AsyncSession, role: Role, codes: list[str]) -> None:
+    unique_codes = list(dict.fromkeys(codes))
+    if unique_codes:
+        known = set(
+            (
+                await db.execute(
+                    select(Permission.code).where(Permission.code.in_(unique_codes))
+                )
+            ).scalars()
+        )
+        if any(code not in known for code in unique_codes):
+            raise InvalidOperationError("权限不存在")
     existing = (
         await db.execute(select(RolePermission).where(RolePermission.role_id == role.id))
     ).scalars().all()
     for item in existing:
         await db.delete(item)
-    for code in dict.fromkeys(codes):
+    for code in unique_codes:
         db.add(RolePermission(role_id=role.id, permission_code=code))
 
 

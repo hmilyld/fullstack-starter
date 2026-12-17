@@ -54,7 +54,7 @@ public class AiModelController {
   @PutMapping("/{id}")
   @SaCheckPermission("ai_models.edit")
   public ApiResponse<AiModelResponse> updateAiModel(
-      @PathVariable Long id, @RequestBody AiModelUpdateRequest req) {
+      @PathVariable Long id, @RequestBody @Valid AiModelUpdateRequest req) {
     return aiModelService.updateAiModel(id, req);
   }
 

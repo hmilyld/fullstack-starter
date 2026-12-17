@@ -15,7 +15,7 @@ export default defineConfig({
     {
       name: "chromium",
       expect: { timeout: 10_000 },
-  use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
   webServer: {

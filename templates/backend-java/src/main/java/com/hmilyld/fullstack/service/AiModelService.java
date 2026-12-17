@@ -4,6 +4,7 @@ import com.hmilyld.fullstack.common.ApiResponse;
 import com.hmilyld.fullstack.common.ConflictException;
 import com.hmilyld.fullstack.common.NotFoundException;
 import com.hmilyld.fullstack.common.PageResult;
+import com.hmilyld.fullstack.common.i18n.MessageResolver;
 import com.hmilyld.fullstack.dto.AiModelCreateRequest;
 import com.hmilyld.fullstack.dto.AiModelPublicResponse;
 import com.hmilyld.fullstack.dto.AiModelResponse;
@@ -30,6 +31,7 @@ public class AiModelService {
 
   @Autowired private AiModelRepository aiModelRepository;
   @Autowired private WebClient webClient;
+  @Autowired private MessageResolver messageResolver;
 
   public ApiResponse<PageResult<AiModelResponse>> getAiModels(
       String search, int page, int pageSize) {
@@ -178,13 +180,15 @@ public class AiModelService {
       long responseTime = System.currentTimeMillis() - startTime;
       if (response == null) {
         return ApiResponse.success(
-            new AiModelTestResult(false, "服务器返回空响应", (double) responseTime, null));
+            new AiModelTestResult(
+                false, messageResolver.localize("服务器返回空响应"), (double) responseTime, null));
       }
       Object actual = response.get("model");
       String actualModel = actual instanceof String s ? s : modelName;
+      String successMessage = "连接成功，响应时间: " + responseTime + "ms";
       return ApiResponse.success(
           new AiModelTestResult(
-              true, "连接成功，响应时间: " + responseTime + "ms", (double) responseTime, actualModel));
+              true, messageResolver.localize(successMessage), (double) responseTime, actualModel));
     } catch (Exception e) {
       long responseTime = System.currentTimeMillis() - startTime;
       String message = e.getMessage();
@@ -196,7 +200,8 @@ public class AiModelService {
         message = "测试失败: " + (message != null ? message : "未知错误");
       }
       return ApiResponse.success(
-          new AiModelTestResult(false, message, (double) responseTime, null));
+          new AiModelTestResult(
+              false, messageResolver.localize(message), (double) responseTime, null));
     }
   }
 
@@ -269,10 +274,15 @@ public class AiModelService {
       throw new IllegalArgumentException("禁止访问元数据端点");
     }
 
-    // IP 字面量直接判定
-    java.net.InetAddress literal = parseLiteral(lower);
-    if (literal != null) {
-      assertPublicAddress(literal, lower);
+    // 只有 IP 字面量才走单地址判定；域名一律 getAllByName 全量检查。
+    // getByName 对域名会做 DNS 解析，若用它判断“是否字面量”，多 A 记录的域名
+    // 只会检查到首个地址，其余内网地址就被跳过了。
+    if (isIpLiteral(lower)) {
+      try {
+        assertPublicAddress(java.net.InetAddress.getByName(lower), lower);
+      } catch (java.net.UnknownHostException e) {
+        throw new IllegalArgumentException("API 地址格式无效");
+      }
       return;
     }
 
@@ -286,12 +296,8 @@ public class AiModelService {
     }
   }
 
-  private static java.net.InetAddress parseLiteral(String host) {
-    try {
-      return java.net.InetAddress.getByName(host);
-    } catch (java.net.UnknownHostException e) {
-      return null;
-    }
+  private static boolean isIpLiteral(String host) {
+    return host.contains(":") || host.matches("^\\d{1,3}(\\.\\d{1,3}){3}$");
   }
 
   private static void assertPublicAddress(java.net.InetAddress addr, String host) {

@@ -2,12 +2,7 @@
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 
-type TrendPoint = {
-  label: string
-  success: number
-  failed: number
-  total: number
-}
+import type { TrendPoint } from "@/types/dashboard"
 
 const props = defineProps<{ points: TrendPoint[] }>()
 const { t } = useI18n()

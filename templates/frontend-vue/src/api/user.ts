@@ -1,14 +1,15 @@
 import { apiClient } from "@/api/client"
-import type { PageParams, PaginatedData } from "@/types/common"
+import type { PaginatedData } from "@/types/common"
 import type {
   PasswordChangePayload,
   ProfilePayload,
   User,
   UserPatch,
+  UserQuery,
   UserPayload,
 } from "@/types/user"
 
-export async function getUsers(params?: PageParams) {
+export async function getUsers(params?: UserQuery) {
   return apiClient.get<PaginatedData<User>>("/users", params)
 }
 

@@ -1,5 +1,7 @@
 package com.hmilyld.fullstack.service;
 
+import static com.hmilyld.fullstack.common.Roles.ADMIN_ROLE_ID;
+
 import cn.dev33.satoken.stp.StpUtil;
 import com.hmilyld.fullstack.catalog.MenuCatalog;
 import com.hmilyld.fullstack.common.ApiResponse;
@@ -47,7 +49,6 @@ public class MenuService {
 
   private static final String MENU_TYPE = "menu";
   private static final String OPERATION_TYPE = "operation";
-  private static final String ADMIN_ROLE_ID = "admin";
 
   @Autowired private MenuGroupRepository menuGroupRepository;
   @Autowired private MenuItemRepository menuItemRepository;

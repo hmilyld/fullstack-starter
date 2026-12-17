@@ -7,8 +7,8 @@ let siteName: string | null = null
 let pageTitle: string | null = null
 
 function applyPageTitle() {
-  const parts = [pageTitle, siteName].filter(
-    (part): part is string => Boolean(part)
+  const parts = [pageTitle, siteName].filter((part): part is string =>
+    Boolean(part)
   )
   if (parts.length > 0) {
     document.title = parts.join(" · ")

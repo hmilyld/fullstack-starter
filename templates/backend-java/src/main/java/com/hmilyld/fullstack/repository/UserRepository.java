@@ -23,10 +23,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
   @Query(
       "SELECT u FROM User u WHERE "
+          + "(:roleId = '' OR u.roleId = :roleId) AND "
           + "(:search = '' OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%')) "
           + "OR LOWER(u.name) LIKE LOWER(CONCAT('%', :search, '%')) "
           + "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))")
-  Page<User> search(@Param("search") String search, Pageable pageable);
+  Page<User> search(
+      @Param("search") String search, @Param("roleId") String roleId, Pageable pageable);
 
   List<User> findByIdIn(Collection<Long> ids);
 }

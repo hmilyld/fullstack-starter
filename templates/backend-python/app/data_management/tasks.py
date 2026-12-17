@@ -5,6 +5,7 @@
 """
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from app.data_management.schemas import ImportJobHandle, ImportStatusOut
 from app.data_management.state import ImportJob, data_operation_state
 
 CHUNK_SIZE = 1024 * 1024
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -54,8 +56,15 @@ async def _restore(job: ImportJob, upload_path: Path, password: str) -> None:
     try:
         await asyncio.to_thread(service.restore_archive, str(upload_path), password)
         data_operation_state.finish_job(job, status="success", message="导入完成，请重新登录")
-    except Exception as exc:
+    except ValueError as exc:
+        # 归档校验失败是面向用户的提示（中文），原样返回
         data_operation_state.finish_job(job, status="failed", message=str(exc))
+    except Exception:
+        # 其余异常可能带路径/SQL 等内部信息，只进日志
+        logger.exception("导入失败: job=%s", job.id)
+        data_operation_state.finish_job(
+            job, status="failed", message="导入失败，请查看服务端日志"
+        )
     finally:
         await asyncio.to_thread(upload_path.unlink, missing_ok=True)
 

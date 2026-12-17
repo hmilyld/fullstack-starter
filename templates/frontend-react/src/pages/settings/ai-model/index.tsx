@@ -85,9 +85,7 @@ import type {
   AiModelPreset,
   AiModelTestResult,
 } from "@/types/ai-model"
-
-const DEFAULT_PAGE_SIZE = 10
-const PAGE_SIZE_OPTIONS = [10, 20, 50]
+import { WIDE_PAGINATION } from "@/lib/pagination"
 
 function maskApiKey(key: string): string {
   if (!key) return "-"
@@ -682,7 +680,7 @@ export function AiModelPage() {
 
   const { search, page, setSearch, setPage } = useUrlListState()
   const debouncedSearch = useDebouncedValue(search)
-  const [pageSize, setPageSize] = React.useState(DEFAULT_PAGE_SIZE)
+  const [pageSize, setPageSize] = React.useState(WIDE_PAGINATION.pageSize)
   const list = usePagedList<AiModel, { search: string }>({
     fetcher: getAiModels,
     params: { search: debouncedSearch },
@@ -1036,7 +1034,7 @@ export function AiModelPage() {
                   total={list.total}
                   itemLabel={t("aiModelPage.model.entityName")}
                   pageSize={pageSize}
-                  pageSizeOptions={PAGE_SIZE_OPTIONS}
+                  pageSizeOptions={WIDE_PAGINATION.options}
                   onPageSizeChange={(size) => {
                     setPageSize(size)
                     setPage(1)

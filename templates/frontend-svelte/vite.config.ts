@@ -140,13 +140,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      include: [
-        "src/lib/api/http.ts",
-        "src/lib/components/shared/**/*.{ts,svelte}",
-        "src/lib/hooks/**/*.ts",
-        "src/lib/**/*.ts",
-        "src/lib/stores/**/*.ts",
-      ],
+      include: ["src/**/*.{ts,svelte}"],
       exclude: ["src/**/*.test.ts", "src/**/*.svelte.test.ts", "src/test/**"],
     },
   },

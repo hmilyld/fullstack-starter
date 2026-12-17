@@ -1,6 +1,9 @@
 import asyncio
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as package_version
 from pathlib import Path
 
 from alembic import command
@@ -28,6 +31,7 @@ from app.core.exceptions import (
 from app.core.i18n import localize_message
 from app.core.schemas import ApiResponse
 from app.core.seed import seed_data
+from app.core.validation import describe_validation_errors
 from app.dashboard.router import router as dashboard_router
 from app.data_management.middleware import DataOperationMiddleware
 from app.data_management.router import router as data_management_router
@@ -42,8 +46,17 @@ from app.system.router import router as system_router
 from app.user.router import router as users_router
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _app_version() -> str:
+    """版本只从安装元数据读取，避免与 pyproject.toml 各写一份。"""
+    try:
+        return package_version("backend")
+    except PackageNotFoundError:
+        return "0.0.0"
 
 
 def run_migrations() -> None:
@@ -60,20 +73,21 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await asyncio.to_thread(run_migrations)
     async with async_session() as session:
         try:
-            await seed_data(session)
+            await seed_data(session, with_demo_users=settings.seed_demo_data)
             await sync_catalog(session)
             await sync_menu_catalog(session)
             await get_app_state(session)
             await init_default_presets(session)
             await session.commit()
         except IntegrityError:
+            logger.exception("启动种子/目录同步失败，服务继续启动")
             await session.rollback()
     yield
 
 
 app = FastAPI(
     title="管理系统 API",
-    version="1.0.0",
+    version=_app_version(),
     lifespan=lifespan,
 )
 
@@ -106,11 +120,16 @@ app.include_router(public_router, prefix="/api")
 async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
+    # 字段级中文提示，与 Java 的 Bean Validation 文案保持一致
+    messages = [
+        localize_message(text, request)
+        for text in describe_validation_errors(exc.errors(), request.url.path)
+    ]
     return JSONResponse(
         status_code=422,
         content=ApiResponse(
             code=-1,
-            message=localize_message("请求参数校验失败", request),
+            message="; ".join(messages),
         ).model_dump(),
     )
 
@@ -179,6 +198,7 @@ async def http_exception_handler(
 async def unhandled_exception_handler(
     request: Request, exc: Exception
 ) -> JSONResponse:
+    logger.exception("未处理异常: %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
         content=ApiResponse(

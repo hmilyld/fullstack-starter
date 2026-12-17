@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 
 import { select, input } from '@inquirer/prompts';
-import { generateProject, type FrontendType, type BackendType } from './generator.js';
+import {
+  generateProject,
+  isValidProjectName,
+  type FrontendType,
+  type BackendType,
+} from './generator.js';
 import ora from 'ora';
 import chalk from 'chalk';
 
@@ -9,32 +14,27 @@ console.log(chalk.bold.cyan('\n🚀 Create Fullstack App\n'));
 
 async function main() {
   try {
-    const frontend = (await select({
+    const frontend = await select<FrontendType>({
       message: '请选择前端框架:',
       choices: [
         { name: 'React', value: 'react' },
         { name: 'Vue', value: 'vue' },
         { name: 'Svelte', value: 'svelte' },
       ],
-    })) as FrontendType;
+    });
 
-    const backend = (await select({
+    const backend = await select<BackendType>({
       message: '请选择后端框架:',
       choices: [
         { name: 'Python (FastAPI)', value: 'python' },
         { name: 'Java (Spring Boot)', value: 'java' },
       ],
-    })) as BackendType;
+    });
 
     const projectName = await input({
       message: '请输入项目名称:',
       default: 'my-fullstack-app',
-      validate: (value) => {
-        if (/^[a-z0-9-]+$/.test(value)) {
-          return true;
-        }
-        return '项目名称只能包含小写字母、数字和连字符';
-      },
+      validate: (value) => isValidProjectName(value) || '项目名称只能包含小写字母、数字和连字符',
     });
 
     const spinner = ora('正在生成项目...').start();

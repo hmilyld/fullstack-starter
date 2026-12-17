@@ -71,7 +71,10 @@ async def test_login_error_defaults_to_chinese(client: AsyncClient) -> None:
 async def test_validation_error_is_english_with_header(client: AsyncClient) -> None:
     response = await client.post("/api/auth/login", json={}, headers=EN)
     assert response.status_code == 422
-    assert response.json()["message"] == "Request validation failed."
+    message = response.json()["message"]
+    # 字段级文案随 Accept-Language 翻译，与 Java 的英文目录一致
+    assert "Account is required." in message
+    assert "Password is required." in message
 
 
 async def test_unauthorized_error_is_english_with_header(client: AsyncClient) -> None:

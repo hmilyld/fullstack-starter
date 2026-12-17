@@ -60,14 +60,18 @@
     "sync:permissions:check": "tsx scripts/sync-permission-docs.ts --check",
     "sync:permissions:catalog": "tsx scripts/sync-permission-docs.ts --catalog-only",
     "sync:design:check": "tsx scripts/check-design-sync.ts",
+    "sync:locales:check": "tsx scripts/check-locales.ts",
+    "sync:api-docs": "tsx scripts/sync-api-docs.ts",
+    "sync:api-docs:check": "tsx scripts/sync-api-docs.ts --check",
+    "sync:messages:check": "tsx scripts/check-messages.ts",
     "changelog:show": "tsx scripts/changelog.ts",
     "changelog:check": "tsx scripts/changelog.ts --check",
-    "prepublishOnly": "npm run build && npm test && npm run sync:version:check && npm run changelog:check"
+    "prepublishOnly": "npm run build && npm test && npm run sync:version:check && npm run sync:api-docs:check && npm run changelog:check",
+    "sync:screenshots:check": "tsx scripts/check-screenshots.ts"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.10.1",
     "chalk": "^4.1.2",
-    "ejs": "^3.1.10",
     "fs-extra": "^11.4.1",
     "ora": "^8.2.0"
   },

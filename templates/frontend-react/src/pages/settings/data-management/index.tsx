@@ -93,9 +93,13 @@ export function DataManagementPage() {
 
   async function copyPassword() {
     if (!exportResult) return
-    await navigator.clipboard.writeText(exportResult.password)
-    setPasswordCopied(true)
-    appToast.success(t("dataPage.exportDialog.copied"))
+    try {
+      await navigator.clipboard.writeText(exportResult.password)
+      setPasswordCopied(true)
+      appToast.success(t("dataPage.exportDialog.copied"))
+    } catch {
+      appToast.error(t("dataPage.exportDialog.copyFailed"))
+    }
   }
 
   async function handleStartImport() {

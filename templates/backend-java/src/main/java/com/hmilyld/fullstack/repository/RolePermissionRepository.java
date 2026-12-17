@@ -10,8 +10,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface RolePermissionRepository extends JpaRepository<RolePermission, Long> {
-  List<RolePermission> findByRoleId(String roleId);
-
   void deleteByRoleId(String roleId);
 
   void deleteByPermissionCode(String permissionCode);

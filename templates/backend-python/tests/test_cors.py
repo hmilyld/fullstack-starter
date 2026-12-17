@@ -34,3 +34,22 @@ async def test_unknown_origin_gets_no_cors_headers(client: AsyncClient) -> None:
         "/api/public/config", headers={"Origin": "http://evil.example"}
     )
     assert "access-control-allow-origin" not in response.headers
+
+
+async def test_frozen_import_503_keeps_cors_headers(client: AsyncClient) -> None:
+    """导入冻结期的 503 也要带跨域头，否则浏览器读不到提示。"""
+    from app.data_management.state import data_operation_state
+
+    data_operation_state.frozen = True
+    try:
+        response = await client.get(
+            "/api/users", headers={"Origin": "http://localhost:5173"}
+        )
+    finally:
+        data_operation_state.frozen = False
+
+    assert response.status_code == 503
+    assert (
+        response.headers.get("access-control-allow-origin")
+        == "http://localhost:5173"
+    )

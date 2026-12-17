@@ -1,6 +1,6 @@
 <script lang="ts">
   /* eslint-disable svelte/prefer-svelte-reactivity -- Set/Map/Date 只用于不可变副本或纯计算，不承载响应式状态 */
-  import { onMount } from "svelte"
+  import { onDestroy, onMount } from "svelte"
   import {
     ChevronRight,
     GripVertical,
@@ -88,13 +88,13 @@
     MenuOperation,
   } from "#lib/types/menu.js"
   import {
+    applyGroupDrop,
+    applyItemDrop,
     cloneMenuConfig,
     moveMenuGroup,
     moveMenuItem,
-    normalizeMenuConfig,
   } from "./menu-drag.js"
-
-  const NAVIGATION_REFRESH_EVENT = "navigation-refresh"
+  import { NAVIGATION_REFRESH_EVENT } from "#lib/hooks/use-navigation.svelte.js"
 
   type DeleteTarget =
     | { type: "group"; id: string; name: string }
@@ -352,6 +352,7 @@
     | { type: "item"; groupId: string; permissionCode: string }
 
   let dragMoved = false
+  let dragCleanup: (() => void) | null = null
 
   function startDrag(event: PointerEvent, state: DragState) {
     if (!reorderEnabled) return
@@ -398,9 +399,7 @@
     }
 
     const onUp = (upEvent?: Event) => {
-      window.removeEventListener("pointermove", onMove)
-      window.removeEventListener("pointerup", onUp)
-      window.removeEventListener("pointercancel", onUp)
+      dragCleanup?.()
       if (upEvent?.type === "pointercancel") {
         // 触屏手势取消时回滚，不保存半途排序
         if (snapshot) config = snapshot
@@ -410,10 +409,19 @@
       dragMoved = false
     }
 
+    // 拖拽期间导航离开时组件会被销毁，必须解绑 window 监听
+    dragCleanup = () => {
+      window.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
+      dragCleanup = null
+    }
     window.addEventListener("pointermove", onMove)
     window.addEventListener("pointerup", onUp)
     window.addEventListener("pointercancel", onUp)
   }
+
+  onDestroy(() => dragCleanup?.())
 
   function moveItemTo(
     state: { groupId: string; permissionCode: string },
@@ -421,42 +429,12 @@
     targetCode: string | null
   ) {
     if (!config) return
-    const next = cloneMenuConfig(config)
-    const sourceGroup = next.groups.find((group) => group.id === state.groupId)
-    const targetGroup = next.groups.find((group) => group.id === targetGroupId)
-    if (!sourceGroup || !targetGroup) return
-    const from = sourceGroup.items.findIndex(
-      (item) => item.permissionCode === state.permissionCode
-    )
-    if (from < 0) return
-
-    let to = targetGroup.items.length
-    if (targetCode) {
-      const found = targetGroup.items.findIndex(
-        (item) => item.permissionCode === targetCode
-      )
-      if (found >= 0) to = found
-    }
-
-    const [item] = sourceGroup.items.splice(from, 1)
-    item.groupId = targetGroup.id
-    const insertAt =
-      targetGroup.id === sourceGroup.id
-        ? Math.min(to, targetGroup.items.length)
-        : Math.min(to, targetGroup.items.length)
-    targetGroup.items.splice(insertAt, 0, item)
-    config = normalizeMenuConfig(next)
+    config = applyItemDrop(config, state, targetGroupId, targetCode)
   }
 
   function moveGroupTo(groupId: string, targetGroupId: string) {
     if (!config) return
-    const next = cloneMenuConfig(config)
-    const from = next.groups.findIndex((group) => group.id === groupId)
-    const to = next.groups.findIndex((group) => group.id === targetGroupId)
-    if (from < 0 || to < 0 || from === to) return
-    const [group] = next.groups.splice(from, 1)
-    next.groups.splice(to, 0, group)
-    config = normalizeMenuConfig(next)
+    config = applyGroupDrop(config, groupId, targetGroupId)
   }
 
   function openCreateGroup() {

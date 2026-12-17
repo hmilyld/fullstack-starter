@@ -52,9 +52,7 @@ import { appToast } from "@/lib/toast"
 import { RolePermissionPicker } from "@/pages/settings/role/RolePermissionPicker"
 import type { Permission } from "@/types/permission"
 import type { Role } from "@/types/role"
-
-const DEFAULT_PAGE_SIZE = 8
-const PAGE_SIZE_OPTIONS = [8, 16, 32]
+import { COMPACT_PAGINATION } from "@/lib/pagination"
 
 export function RolesPage() {
   const { t } = useTranslation()
@@ -63,7 +61,7 @@ export function RolesPage() {
   const { hasPermission } = useAuth()
   const { search, page, setSearch, setPage } = useUrlListState()
   const debouncedSearch = useDebouncedValue(search)
-  const [pageSize, setPageSize] = React.useState(DEFAULT_PAGE_SIZE)
+  const [pageSize, setPageSize] = React.useState(COMPACT_PAGINATION.pageSize)
   const list = usePagedList<Role, { search: string }>({
     fetcher: getRoles,
     params: { search: debouncedSearch },
@@ -314,7 +312,7 @@ export function RolesPage() {
               total={list.total}
               itemLabel={t("rolesPage.entityName")}
               pageSize={pageSize}
-              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              pageSizeOptions={COMPACT_PAGINATION.options}
               onPageSizeChange={(size) => {
                 setPageSize(size)
                 setPage(1)

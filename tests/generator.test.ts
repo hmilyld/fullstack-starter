@@ -43,20 +43,17 @@ async function withTempProject(
   run: (projectPath: string, tempRoot: string) => Promise<void>
 ): Promise<void> {
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'fullstack-generator-'));
-  const originalCwd = process.cwd();
   try {
-    process.chdir(tempRoot);
     await run(path.join(tempRoot, 'demo-app'), tempRoot);
   } finally {
-    process.chdir(originalCwd);
     await fs.remove(tempRoot);
   }
 }
 
 for (const { frontend, backend } of combos) {
   test(`generates ${frontend} + ${backend}`, async () => {
-    await withTempProject(async (projectPath) => {
-      await generateProject('demo-app', frontend, backend);
+    await withTempProject(async (projectPath, tempRoot) => {
+      await generateProject('demo-app', frontend, backend, { cwd: tempRoot });
 
       // Core files exist and the Docker/Nginx pair is wired for this backend.
       for (const file of [
@@ -104,7 +101,7 @@ for (const { frontend, backend } of combos) {
         const pyproject = await read(path.join(projectPath, 'backend', 'pyproject.toml'));
         assert.match(pyproject, new RegExp(`^version = "${version}"$`, 'm'));
         const service = await read(
-          path.join(projectPath, 'backend', 'app', 'data_management', 'service.py')
+          path.join(projectPath, 'backend', 'app', 'data_management', 'constants.py')
         );
         assert.match(service, new RegExp(`APP_VERSION = "${version}"`));
         assert.ok(await fs.pathExists(path.join(projectPath, 'backend', 'uv.lock')));
@@ -126,7 +123,7 @@ for (const { frontend, backend } of combos) {
             'hmilyld',
             'fullstack',
             'service',
-            'DataManagementService.java'
+            'DataArchiveSupport.java'
           )
         );
         assert.match(service, new RegExp(`APP_VERSION = "${version}"`));
@@ -150,6 +147,8 @@ for (const { frontend, backend } of combos) {
         'backend/target',
         'backend/.venv',
         'backend/__pycache__',
+        // A local .env holds real secrets (JWT_SECRET_KEY); only .env.example ships.
+        'backend/.env',
       ]) {
         assert.equal(
           await fs.pathExists(path.join(projectPath, artifact)),
@@ -165,6 +164,14 @@ for (const { frontend, backend } of combos) {
         dataFiles.filter((name) => name.endsWith('.db') || name.endsWith('.sqlite3')),
         []
       );
+
+      // The shipped env template is kept; the local secret-bearing .env is not.
+      if (backend === 'python') {
+        assert.ok(
+          await fs.pathExists(path.join(projectPath, 'backend', '.env.example')),
+          'backend/.env.example is missing'
+        );
+      }
     });
   });
 }
@@ -172,6 +179,9 @@ for (const { frontend, backend } of combos) {
 test('refuses to overwrite an existing project', async () => {
   await withTempProject(async (_projectPath, tempRoot) => {
     await fs.mkdir(path.join(tempRoot, 'demo-app'));
-    await assert.rejects(generateProject('demo-app', 'react', 'python'), /已存在|exists/i);
+    await assert.rejects(
+      generateProject('demo-app', 'react', 'python', { cwd: tempRoot }),
+      /已存在|exists/i
+    );
   });
 });

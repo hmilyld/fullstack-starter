@@ -79,7 +79,7 @@ await Promise.all([
     'the project version'
   ),
   updateText(
-    'templates/backend-python/app/data_management/service.py',
+    'templates/backend-python/app/data_management/constants.py',
     /(APP_VERSION = ")([^"]+)(")/,
     'APP_VERSION'
   ),
@@ -89,7 +89,7 @@ await Promise.all([
     'the project version'
   ),
   updateText(
-    'templates/backend-java/src/main/java/com/hmilyld/fullstack/service/DataManagementService.java',
+    'templates/backend-java/src/main/java/com/hmilyld/fullstack/service/DataArchiveSupport.java',
     /(APP_VERSION = ")([^"]+)(")/,
     'APP_VERSION'
   ),

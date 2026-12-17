@@ -1,14 +1,14 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class RoleCreate(BaseModel):
-    name: str
+    name: str = Field(min_length=1)
     description: str = ""
     permissions: list[str] = []
 
 
 class RoleUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1)
     description: str | None = None
     permissions: list[str] | None = None
 

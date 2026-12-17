@@ -69,9 +69,7 @@ import { useAuth } from "@/lib/auth-context"
 import { appToast } from "@/lib/toast"
 import type { Role } from "@/types/role"
 import type { User } from "@/types/user"
-
-const DEFAULT_PAGE_SIZE = 8
-const PAGE_SIZE_OPTIONS = [8, 16, 32]
+import { COMPACT_PAGINATION } from "@/lib/pagination"
 
 function generatePassword(length = 12) {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -89,7 +87,7 @@ export function UsersPage() {
 
   const { search, page, setSearch, setPage } = useUrlListState()
   const debouncedSearch = useDebouncedValue(search)
-  const [pageSize, setPageSize] = React.useState(DEFAULT_PAGE_SIZE)
+  const [pageSize, setPageSize] = React.useState(COMPACT_PAGINATION.pageSize)
   const list = usePagedList<User, { search: string }>({
     fetcher: getUsers,
     params: { search: debouncedSearch },
@@ -280,14 +278,30 @@ export function UsersPage() {
     setPendingOpen(true)
     setPendingLoading(true)
     setSelectedPending(new Set())
-    const res = await getUsers({ pageSize: 100 })
-    if (res.code === 0) {
-      setPendingUsers(
-        res.data.list.filter((user) => user.roleId === "pending_review")
-      )
-    } else {
-      appToast.error(res.message || t("users.toasts.pendingLoadFailed"))
+    const first = await getUsers({
+      roleId: "pending_review",
+      pageSize: 100,
+      page: 1,
+    })
+    if (first.code !== 0) {
+      appToast.error(first.message || t("users.toasts.pendingLoadFailed"))
+      setPendingLoading(false)
+      return
     }
+    // 待审核超过一页时继续拉取，避免只看到最早的 100 个
+    let users = first.data.list
+    let page = 1
+    while (users.length < first.data.total && page < 20) {
+      page += 1
+      const next = await getUsers({
+        roleId: "pending_review",
+        pageSize: 100,
+        page,
+      })
+      if (next.code !== 0) break
+      users = users.concat(next.data.list)
+    }
+    setPendingUsers(users)
     setPendingLoading(false)
   }
 
@@ -370,8 +384,12 @@ export function UsersPage() {
   }
 
   async function copyPassword() {
-    await navigator.clipboard.writeText(newPassword)
-    appToast.success(t("users.toasts.passwordCopied"))
+    try {
+      await navigator.clipboard.writeText(newPassword)
+      appToast.success(t("users.toasts.passwordCopied"))
+    } catch {
+      appToast.error(t("users.toasts.copyFailed"))
+    }
   }
 
   function buildUserActions(user: User): RowAction[] {
@@ -599,7 +617,7 @@ export function UsersPage() {
               total={list.total}
               itemLabel={t("users.entityName")}
               pageSize={pageSize}
-              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              pageSizeOptions={COMPACT_PAGINATION.options}
               onPageSizeChange={(size) => {
                 setPageSize(size)
                 setPage(1)

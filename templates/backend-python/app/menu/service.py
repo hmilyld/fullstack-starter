@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.catalogs.menus import MENU_GROUPS, MENU_ITEMS
 from app.core.app_state import get_app_state
 from app.core.exceptions import ConflictError, InvalidOperationError, NotFoundError
+from app.core.roles import ADMIN_ROLE_ID
 from app.menu.models import MenuGroup, MenuItem
 from app.menu.outputs import (
     MenuCatalogSyncResult,
@@ -30,7 +31,6 @@ from app.role.models import RolePermission
 
 MENU_TYPE = "menu"
 OPERATION_TYPE = "operation"
-ADMIN_ROLE_ID = "admin"
 
 
 async def sync_menu_catalog(db: AsyncSession) -> MenuCatalogSyncResult:

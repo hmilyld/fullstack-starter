@@ -3,7 +3,7 @@ import re
 import socket
 from urllib.parse import urlparse
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 # 云元数据端点，必须无条件拒绝
 _METADATA_HOSTS = frozenset(
@@ -68,10 +68,10 @@ def assert_not_private_host(url: str) -> None:
 
 
 class AiModelCreate(BaseModel):
-    alias: str
-    modelName: str
-    apiUrl: str
-    apiKey: str
+    alias: str = Field(min_length=1)
+    modelName: str = Field(min_length=1)
+    apiUrl: str = Field(min_length=1)
+    apiKey: str = Field(min_length=1)
     description: str = ""
     isDefault: bool = False
 
@@ -87,7 +87,7 @@ class AiModelCreate(BaseModel):
     def validate_api_url(cls, v: str) -> str:
         parsed = urlparse(v)
         if parsed.scheme not in ("https", "http"):
-            raise ValueError("API 地址必须使用 https 或 http 协议")
+            raise ValueError("API 地址必须使用 http 或 https 协议")
         if not parsed.hostname:
             raise ValueError("API 地址格式无效")
         assert_not_private_host(v)
@@ -118,7 +118,7 @@ class AiModelUpdate(BaseModel):
             return v
         parsed = urlparse(v)
         if parsed.scheme not in ("https", "http"):
-            raise ValueError("API 地址必须使用 https 或 http 协议")
+            raise ValueError("API 地址必须使用 http 或 https 协议")
         if not parsed.hostname:
             raise ValueError("API 地址格式无效")
         assert_not_private_host(v)
@@ -185,7 +185,7 @@ class AiModelTestRequest(BaseModel):
             return v
         parsed = urlparse(v)
         if parsed.scheme not in ("https", "http"):
-            raise ValueError("API 地址必须使用 https 或 http 协议")
+            raise ValueError("API 地址必须使用 http 或 https 协议")
         if not parsed.hostname:
             raise ValueError("API 地址格式无效")
         assert_not_private_host(v)
@@ -205,10 +205,10 @@ class AiModelTestResult(BaseModel):
 
 
 class AiModelPresetCreate(BaseModel):
-    group: str
-    alias: str
-    modelName: str
-    apiUrl: str
+    group: str = Field(min_length=1)
+    alias: str = Field(min_length=1)
+    modelName: str = Field(min_length=1)
+    apiUrl: str = Field(min_length=1)
     description: str = ""
     isActive: bool = True
     sortOrder: int = 0

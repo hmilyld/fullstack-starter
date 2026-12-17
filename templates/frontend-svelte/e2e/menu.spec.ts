@@ -95,11 +95,11 @@ test("drags a menu row to reorder", async ({ page }) => {
   await expect(page.getByText("/settings/user")).toBeVisible()
 
   const source = page.getByRole("button", {
-    name: "拖动 用户管理 排序",
+    name: "拖动 菜单与权限 排序",
     exact: true,
   })
   const target = page.getByRole("button", {
-    name: "拖动 菜单与权限 排序",
+    name: "拖动 用户管理 排序",
     exact: true,
   })
   const sourceBox = await source.boundingBox()
@@ -113,12 +113,15 @@ test("drags a menu row to reorder", async ({ page }) => {
     sourceBox.y + sourceBox.height / 2
   )
   await page.mouse.down()
+  // 拖拽实现按 pointermove 计算落点，按下后给一帧再移动，避免偶发不触发
+  await page.waitForTimeout(80)
   await page.mouse.move(sourceBox.x + 10, sourceBox.y + 10, { steps: 5 })
   await page.mouse.move(
     targetBox.x + targetBox.width / 2,
     targetBox.y + targetBox.height / 2,
     { steps: 10 }
   )
+  await page.waitForTimeout(80)
   await page.mouse.up()
 
   const rows = await page.locator("tbody tr").allTextContents()
@@ -136,11 +139,11 @@ test("drags a menu card on compact viewports", async ({ page }) => {
   await expect(page.getByText("/settings/user")).toBeVisible()
 
   const source = page.getByRole("button", {
-    name: "拖动 用户管理 排序",
+    name: "拖动 菜单与权限 排序",
     exact: true,
   })
   const target = page.getByRole("button", {
-    name: "拖动 菜单与权限 排序",
+    name: "拖动 用户管理 排序",
     exact: true,
   })
   const sourceBox = await source.boundingBox()
@@ -154,12 +157,15 @@ test("drags a menu card on compact viewports", async ({ page }) => {
     sourceBox.y + sourceBox.height / 2
   )
   await page.mouse.down()
+  // 拖拽实现按 pointermove 计算落点，按下后给一帧再移动，避免偶发不触发
+  await page.waitForTimeout(80)
   await page.mouse.move(sourceBox.x + 10, sourceBox.y + 10, { steps: 5 })
   await page.mouse.move(
     targetBox.x + targetBox.width / 2,
     targetBox.y + targetBox.height / 2,
     { steps: 10 }
   )
+  await page.waitForTimeout(80)
   await page.mouse.up()
 
   const items = await page.locator("[data-menu-item]").allTextContents()

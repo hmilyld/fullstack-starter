@@ -71,9 +71,7 @@ import { useToast } from "@/composables/use-toast"
 import type { Role } from "@/types/role"
 import type { User } from "@/types/user"
 import { translateOr } from "@/lib/label"
-
-const DEFAULT_PAGE_SIZE = 8
-const PAGE_SIZE_OPTIONS = [8, 16, 32]
+import { COMPACT_PAGINATION } from "@/lib/pagination"
 
 function generatePassword(length = 12) {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
@@ -91,7 +89,7 @@ function roleLabel(role: Role) {
   return translateOr(`roles.${role.id}`, role.name)
 }
 
-const pageSize = ref(DEFAULT_PAGE_SIZE)
+const pageSize = ref(COMPACT_PAGINATION.pageSize)
 const { search, page, setSearch, setPage } = useUrlListState()
 const debouncedSearch = useDebouncedValue(search)
 
@@ -228,14 +226,30 @@ async function openPending() {
   pendingOpen.value = true
   pendingLoading.value = true
   selectedPending.value = new Set()
-  const res = await getUsers({ pageSize: 100 })
-  if (res.code === 0) {
-    pendingUsers.value = res.data.list.filter(
-      (user) => user.roleId === "pending_review"
-    )
-  } else {
-    toast.error(res.message || t("users.toasts.pendingLoadFailed"))
+  const first = await getUsers({
+    roleId: "pending_review",
+    pageSize: 100,
+    page: 1,
+  })
+  if (first.code !== 0) {
+    toast.error(first.message || t("users.toasts.pendingLoadFailed"))
+    pendingLoading.value = false
+    return
   }
+  // 待审核超过一页时继续拉取，避免只看到最早的 100 个
+  let users = first.data.list
+  let page = 1
+  while (users.length < first.data.total && page < 20) {
+    page += 1
+    const next = await getUsers({
+      roleId: "pending_review",
+      pageSize: 100,
+      page,
+    })
+    if (next.code !== 0) break
+    users = users.concat(next.data.list)
+  }
+  pendingUsers.value = users
   pendingLoading.value = false
 }
 
@@ -521,7 +535,7 @@ const hasUsers = computed(() => users.value.length > 0)
           :total="total"
           :item-label="t('users.entityName')"
           :page-size="pageSize"
-          :page-size-options="PAGE_SIZE_OPTIONS"
+          :page-size-options="COMPACT_PAGINATION.options"
           @page-change="setListPage"
           @page-size-change="
             (size) => {

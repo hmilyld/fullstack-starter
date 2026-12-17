@@ -29,8 +29,9 @@ public class UserController {
   public ApiResponse<PageResult<UserResponse>> getUsers(
       @RequestParam(defaultValue = "") String search,
       @RequestParam(defaultValue = "1") int page,
-      @RequestParam(defaultValue = "10") int pageSize) {
-    return userService.getUsers(search, page, pageSize);
+      @RequestParam(defaultValue = "10") int pageSize,
+      @RequestParam(defaultValue = "") String roleId) {
+    return userService.getUsers(search, page, pageSize, roleId);
   }
 
   @GetMapping("/{id}")
@@ -51,7 +52,7 @@ public class UserController {
       value = {"users.edit", "users.assign_role"},
       mode = SaMode.OR)
   public ApiResponse<UserResponse> updateUser(
-      @PathVariable Long id, @RequestBody UserUpdateRequest req) {
+      @PathVariable Long id, @RequestBody @Valid UserUpdateRequest req) {
     return userService.updateUser(id, req);
   }
 
@@ -69,9 +70,7 @@ public class UserController {
   }
 
   @PostMapping("/batch-role")
-  @SaCheckPermission(
-      value = {"users.edit", "users.assign_role"},
-      mode = SaMode.OR)
+  @SaCheckPermission("users.assign_role")
   public ApiResponse<BatchRoleResult> batchUpdateRole(
       @RequestBody @Valid BatchRoleUpdateRequest req) {
     Long currentUserId = StpUtil.getLoginIdAsLong();

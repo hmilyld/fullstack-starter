@@ -1,3 +1,5 @@
+import type { PageParams } from "@/types/common"
+
 export type User = {
   id: string
   username: string
@@ -24,3 +26,5 @@ export type PasswordChangePayload = {
   currentPassword: string
   newPassword: string
 }
+
+export type UserQuery = PageParams & { roleId?: string }

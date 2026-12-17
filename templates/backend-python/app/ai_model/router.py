@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai_model import service
@@ -17,6 +17,7 @@ from app.ai_model.schemas import (
 )
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_permission
+from app.core.i18n import localize_message
 from app.core.pagination import Pagination, pagination_params
 from app.core.schemas import ApiResponse, PaginatedData
 from app.user.models import User
@@ -154,10 +155,13 @@ async def create_ai_model(
 @router.post("/test")
 async def test_ai_model(
     data: AiModelTestRequest,
+    req: Request,
     current_user: Annotated[User, Depends(require_permission("ai_models"))],
     db: DbSession,
 ) -> ApiResponse[AiModelTestResult]:
-    return ApiResponse(data=await service.test_model(db, data))
+    result = await service.test_model(db, data)
+    result.message = localize_message(result.message, req)
+    return ApiResponse(data=result)
 
 
 @router.get("/{model_id}")

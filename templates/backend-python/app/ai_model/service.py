@@ -83,12 +83,11 @@ async def _unset_defaults(db: AsyncSession) -> None:
 
 
 async def create_model(db: AsyncSession, data: AiModelCreate) -> AiModelOut:
-    if await db.execute(select(AiModel).where(AiModel.alias == data.alias)):
-        existing = (
-            await db.execute(select(AiModel).where(AiModel.alias == data.alias))
-        ).scalar_one_or_none()
-        if existing is not None:
-            raise ConflictError("别名已存在")
+    existing = (
+        await db.execute(select(AiModel).where(AiModel.alias == data.alias))
+    ).scalar_one_or_none()
+    if existing is not None:
+        raise ConflictError("别名已存在")
 
     if data.isDefault:
         await _unset_defaults(db)

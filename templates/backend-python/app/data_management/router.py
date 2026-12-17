@@ -55,6 +55,9 @@ async def import_data(
 @router.get("/import/{job_id}")
 async def import_status(
     job_id: str,
+    req: Request,
     x_import_job_token: Annotated[str, Header()],
 ) -> ApiResponse[ImportStatusOut]:
-    return ApiResponse(data=tasks.get_import_status(job_id, x_import_job_token))
+    status = tasks.get_import_status(job_id, x_import_job_token)
+    status.message = localize_message(status.message, req)
+    return ApiResponse(data=status)

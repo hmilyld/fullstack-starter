@@ -6,6 +6,7 @@ import { DragDropProvider, type DragEndEvent } from "@dnd-kit/vue"
 import { isSortable } from "@dnd-kit/vue/sortable"
 import { KeyRound, Plus, Search } from "@lucide/vue"
 import { useMediaQuery } from "@/composables/use-media-query"
+import { NAVIGATION_REFRESH_EVENT } from "@/composables/use-navigation"
 import ConfirmDeleteDialog from "@/components/shared/ConfirmDeleteDialog.vue"
 import ConfirmHideDialog from "@/components/shared/ConfirmHideDialog.vue"
 import EmptyState from "@/components/shared/EmptyState.vue"
@@ -72,8 +73,6 @@ import {
   moveMenuItem,
   type MenuDragData,
 } from "@/pages/settings/MenuManage/menu-drag"
-
-const NAVIGATION_REFRESH_EVENT = "navigation-refresh"
 
 type DeleteTarget =
   | { type: "group"; id: string; name: string }
