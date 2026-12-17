@@ -93,7 +93,6 @@
     cloneMenuConfig,
     moveMenuGroup,
     moveMenuItem,
-    normalizeMenuConfig,
   } from "./menu-drag.js"
   import { NAVIGATION_REFRESH_EVENT } from "#lib/hooks/use-navigation.svelte.js"
 
