@@ -27,7 +27,7 @@ public class DataArchiveSupport {
 
   public static final int FORMAT_VERSION = 1;
   public static final int SCHEMA_VERSION = 2;
-  public static final String APP_VERSION = "2.0.7";
+  public static final String APP_VERSION = "2.1.0";
   public static final String BACKEND_TYPE = "java";
 
   public static final List<String> TABLES =

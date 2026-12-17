@@ -7,6 +7,32 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-17
+
+### Added
+
+- `GET /api/users` now accepts an optional `roleId` query parameter (for example `pending_review`) alongside `search`, `page` and `pageSize`; `total` reflects the filtered result. The pending-review lists in all three frontends now paginate through the filtered query instead of scanning only the first 100 users.
+- `GET /api/dashboard/trend` returns the seven-day operation trend as `points` with ascending dates and per-day `success`/`failed` counts. All three templates use this contract endpoint for the dashboard chart instead of aggregating audit logs in the browser.
+- Repository checks now verify the generated README API table against the contract, keep the Python and Java English message catalogs in sync, compare locale keys across the three frontends, and check permission docs and screenshots; the template packages also expose `format:check` and e2e typecheck scripts.
+
+### Changed
+
+- `POST /api/users/batch-role` now requires `users.assign_role`; `users.edit` alone no longer grants batch role changes.
+- Validation errors from both backends now return consistent localized field-level messages in Chinese or English, including menu fields, email formats, route patterns and locale values.
+- Demo accounts are only seeded in development. Set `SEED_DEMO_DATA=false` (Python) or run the Java `prod` profile to skip or remove `zhangsan`/`lisi`/`wangwu`/`zhaoliu`; only `admin` remains, with a random initial password printed once in the startup log.
+- Generated Dockerfiles now use `npm ci` and pin `uv` in the Python image; the Java image entrypoint forwards signals and exits when either the backend or Nginx stops. The generator no longer copies a local `.env` into generated projects.
+- Contract documentation now states that frontend types define field shapes while `docs/contract/api.md` defines semantics and constraints; generated README API tables are derived from that contract.
+
+### Fixed
+
+- Python and Java backends now agree on update and error behavior: duplicate username/email updates return a conflict instead of a 500, unknown roles or permission codes are rejected before writing, malformed JSON/path/query types/missing parameters map to `422`, and rate-limit or import conflicts use the normal business-error envelope and roll back later writes.
+- Python enables SQLite foreign-key enforcement per connection, caps the login/register rate-limit store, preserves CORS headers on the import-in-progress `503`, and runs SMTP sends in a worker thread.
+- Audit logging now records business failures; Java audit writes run after transaction commit and still record failed actions after rollback, while audit write failures are logged instead of swallowed.
+- Logging out in the React and Vue templates clears the navigation cache and discards stale in-flight responses, so the next user no longer sees the previous account's menu.
+- Svelte menu drag sorting now inserts before the target for same-group drops, and drag listeners are detached when the page unmounts; role and AI-preset load failures are surfaced instead of appearing empty.
+- Copying a password or reset result no longer fails silently when the clipboard is unavailable, and the system settings cancel check compares the localized message.
+- Frontend packages add missing formatting and e2e type checks, and the Svelte test harness has been moved out of shipped application sources.
+
 ## [2.0.7] - 2026-11-18
 
 ### Fixed
@@ -97,7 +123,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Dashboard, users, roles, permissions, menus, system settings, AI models, audit logs and data management.
 - PWA support and single-image Docker deployment.
 
-[Unreleased]: https://github.com/hmilyld/fullstack-starter/compare/v2.0.6...HEAD
+[Unreleased]: https://github.com/hmilyld/fullstack-starter/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/hmilyld/fullstack-starter/compare/v2.0.7...v2.1.0
 [2.0.6]: https://github.com/hmilyld/fullstack-starter/compare/v2.0.5...v2.0.6
 [2.0.5]: https://github.com/hmilyld/fullstack-starter/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/hmilyld/fullstack-starter/compare/v2.0.3...v2.0.4
