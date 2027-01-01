@@ -17,8 +17,8 @@
   <AlertTitle>{$t("common.refreshFailed")}</AlertTitle>
   <AlertDescription>{message}</AlertDescription>
   <AlertAction>
-    <Button variant="outline" size="xs" onclick={onRetry}
-      >{$t("common.retry")}</Button
-    >
+    <Button variant="outline" size="xs" onclick={onRetry}>
+      {$t("common.retry")}
+    </Button>
   </AlertAction>
 </Alert>

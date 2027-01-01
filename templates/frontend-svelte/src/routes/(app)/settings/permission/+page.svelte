@@ -118,12 +118,12 @@
   const hasPermissions = $derived(tree.length > 0)
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("permissionPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader
@@ -193,8 +193,9 @@
             {$t("permissionPage.clearSearch")}
           </Button>
         {:else if auth.hasPermission("permissions")}
-          <Button href="/settings/menu">{$t("permissionPage.goToMenus")}</Button
-          >
+          <Button href="/settings/menu">
+            {$t("permissionPage.goToMenus")}
+          </Button>
         {/if}
       </EmptyState>
     {:else}
@@ -209,9 +210,9 @@
               <div class="flex min-w-0 flex-col gap-1">
                 <div class="flex items-center gap-2">
                   <span class="font-medium">{node.name}</span>
-                  <Badge variant="default"
-                    >{$t("permissionPage.menuType")}</Badge
-                  >
+                  <Badge variant="default">
+                    {$t("permissionPage.menuType")}
+                  </Badge>
                 </div>
                 <code class="truncate text-xs text-muted-foreground">
                   {node.code}
@@ -266,15 +267,15 @@
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead class="w-[45%]"
-                >{$t("permissionPage.nameHeader")}</TableHead
-              >
-              <TableHead class="w-[45%]"
-                >{$t("permissionPage.codeHeader")}</TableHead
-              >
-              <TableHead class="w-[10%]"
-                >{$t("permissionPage.typeHeader")}</TableHead
-              >
+              <TableHead class="w-[45%]">
+                {$t("permissionPage.nameHeader")}
+              </TableHead>
+              <TableHead class="w-[45%]">
+                {$t("permissionPage.codeHeader")}
+              </TableHead>
+              <TableHead class="w-[10%]">
+                {$t("permissionPage.typeHeader")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -306,9 +307,9 @@
                 </TableCell>
                 <TableCell class="font-mono text-sm">{node.code}</TableCell>
                 <TableCell>
-                  <Badge variant="default"
-                    >{$t("permissionPage.menuType")}</Badge
-                  >
+                  <Badge variant="default">
+                    {$t("permissionPage.menuType")}
+                  </Badge>
                 </TableCell>
               </TableRow>
 
@@ -324,9 +325,9 @@
                       {child.code}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary"
-                        >{$t("permissionPage.operationType")}</Badge
-                      >
+                      <Badge variant="secondary">
+                        {$t("permissionPage.operationType")}
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 {/each}

@@ -11,8 +11,8 @@
   )
 </script>
 
-<Badge {variant}
-  >{role
+<Badge {variant}>
+  {role
     ? $t(`roles.${role.id}`, { defaultValue: role.name })
-    : $t("roles.unknown")}</Badge
->
+    : $t("roles.unknown")}
+</Badge>

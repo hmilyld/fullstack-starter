@@ -34,9 +34,9 @@
 
 <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
   <Field>
-    <FieldLabel for={`${prefix}-user`}
-      >{$t("auditLogPage.filters.userId")}</FieldLabel
-    >
+    <FieldLabel for={`${prefix}-user`}>
+      {$t("auditLogPage.filters.userId")}
+    </FieldLabel>
     <Input
       id={`${prefix}-user`}
       name="audit-user"
@@ -64,21 +64,21 @@
       <SelectContent>
         <SelectGroup>
           <SelectItem value="all">{$t("auditLogPage.allStatuses")}</SelectItem>
-          <SelectItem value="success"
-            >{$t("auditLogPage.status.success")}</SelectItem
-          >
+          <SelectItem value="success">
+            {$t("auditLogPage.status.success")}
+          </SelectItem>
           <SelectItem value="fail">{$t("auditLogPage.status.fail")}</SelectItem>
-          <SelectItem value="permission_denied"
-            >{$t("auditLogPage.status.permission_denied")}</SelectItem
-          >
+          <SelectItem value="permission_denied">
+            {$t("auditLogPage.status.permission_denied")}
+          </SelectItem>
         </SelectGroup>
       </SelectContent>
     </Select>
   </Field>
   <Field>
-    <FieldLabel for={`${prefix}-action`}
-      >{$t("auditLogPage.filters.action")}</FieldLabel
-    >
+    <FieldLabel for={`${prefix}-action`}>
+      {$t("auditLogPage.filters.action")}
+    </FieldLabel>
     <Input
       id={`${prefix}-action`}
       name="audit-action"
@@ -90,9 +90,9 @@
     />
   </Field>
   <Field>
-    <FieldLabel for={`${prefix}-start`}
-      >{$t("auditLogPage.filters.startTime")}</FieldLabel
-    >
+    <FieldLabel for={`${prefix}-start`}>
+      {$t("auditLogPage.filters.startTime")}
+    </FieldLabel>
     <DateTimeField
       id={`${prefix}-start`}
       name="audit-start"
@@ -100,9 +100,9 @@
     />
   </Field>
   <Field>
-    <FieldLabel for={`${prefix}-end`}
-      >{$t("auditLogPage.filters.endTime")}</FieldLabel
-    >
+    <FieldLabel for={`${prefix}-end`}>
+      {$t("auditLogPage.filters.endTime")}
+    </FieldLabel>
     <DateTimeField
       id={`${prefix}-end`}
       name="audit-end"

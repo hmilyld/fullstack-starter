@@ -363,15 +363,15 @@
         <Table class="min-w-[520px]">
           <TableHeader class="sticky top-0 z-10 bg-muted">
             <TableRow class="hover:bg-transparent">
-              <TableHead class="w-[52%]"
-                >{$t("rolePermissions.nameHeader")}</TableHead
-              >
-              <TableHead class="w-[33%]"
-                >{$t("rolePermissions.codeHeader")}</TableHead
-              >
-              <TableHead class="w-[15%]"
-                >{$t("rolePermissions.typeHeader")}</TableHead
-              >
+              <TableHead class="w-[52%]">
+                {$t("rolePermissions.nameHeader")}
+              </TableHead>
+              <TableHead class="w-[33%]">
+                {$t("rolePermissions.codeHeader")}
+              </TableHead>
+              <TableHead class="w-[15%]">
+                {$t("rolePermissions.typeHeader")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -426,9 +426,9 @@
                 <TableCell class="font-mono text-xs text-muted-foreground">
                   {menu.code}
                 </TableCell>
-                <TableCell
-                  ><Badge>{$t("rolePermissions.menuType")}</Badge></TableCell
-                >
+                <TableCell>
+                  <Badge>{$t("rolePermissions.menuType")}</Badge>
+                </TableCell>
               </TableRow>
 
               {#if !collapsed.has(menu.code)}
@@ -455,11 +455,11 @@
                     <TableCell class="font-mono text-xs text-muted-foreground">
                       {operation.code}
                     </TableCell>
-                    <TableCell
-                      ><Badge variant="secondary"
-                        >{$t("rolePermissions.operationType")}</Badge
-                      ></TableCell
-                    >
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {$t("rolePermissions.operationType")}
+                      </Badge>
+                    </TableCell>
                   </TableRow>
                 {/each}
               {/if}

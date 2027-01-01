@@ -354,12 +354,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("systemPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <UnsavedChangesGuard when={pageDirty} />
@@ -388,16 +388,16 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.site.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.site.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.site.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
               <Field>
-                <FieldLabel for="site-name"
-                  >{$t("systemPage.site.name")}</FieldLabel
-                >
+                <FieldLabel for="site-name">
+                  {$t("systemPage.site.name")}
+                </FieldLabel>
                 <Input
                   id="site-name"
                   bind:value={config.siteName}
@@ -406,23 +406,23 @@
                 />
               </Field>
               <Field>
-                <FieldLabel for="site-desc"
-                  >{$t("systemPage.site.descriptionLabel")}</FieldLabel
-                >
+                <FieldLabel for="site-desc">
+                  {$t("systemPage.site.descriptionLabel")}
+                </FieldLabel>
                 <Input
                   id="site-desc"
                   bind:value={config.siteDescription}
                   name="site-desc"
                   autocomplete="off"
                 />
-                <FieldDescription
-                  >{$t("systemPage.site.descriptionHint")}</FieldDescription
-                >
+                <FieldDescription>
+                  {$t("systemPage.site.descriptionHint")}
+                </FieldDescription>
               </Field>
               <Field>
-                <FieldLabel for="site-keywords"
-                  >{$t("systemPage.site.keywords")}</FieldLabel
-                >
+                <FieldLabel for="site-keywords">
+                  {$t("systemPage.site.keywords")}
+                </FieldLabel>
                 <Input
                   id="site-keywords"
                   bind:value={config.keywords}
@@ -430,9 +430,9 @@
                   autocomplete="off"
                   spellcheck={false}
                 />
-                <FieldDescription
-                  >{$t("systemPage.site.keywordsHint")}</FieldDescription
-                >
+                <FieldDescription>
+                  {$t("systemPage.site.keywordsHint")}
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel>{$t("systemPage.site.language")}</FieldLabel>
@@ -455,16 +455,16 @@
                   <SelectContent>
                     <SelectGroup>
                       {#each LOCALE_OPTIONS as option (option.value)}
-                        <SelectItem value={option.value} label={option.label}
-                          >{option.label}</SelectItem
-                        >
+                        <SelectItem value={option.value} label={option.label}>
+                          {option.label}
+                        </SelectItem>
                       {/each}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription
-                  >{$t("systemPage.site.languageHint")}</FieldDescription
-                >
+                <FieldDescription>
+                  {$t("systemPage.site.languageHint")}
+                </FieldDescription>
               </Field>
             </FieldGroup>
           </CardContent>
@@ -479,19 +479,19 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.maintenance.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.maintenance.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.maintenance.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent class="flex flex-col gap-4">
             <Field orientation="horizontal">
               <div class="flex flex-1 flex-col gap-1">
-                <FieldLabel for="maintenance-enabled"
-                  >{$t("systemPage.maintenance.enabled")}</FieldLabel
-                >
-                <FieldDescription
-                  >{$t("systemPage.maintenance.enabledHint")}</FieldDescription
-                >
+                <FieldLabel for="maintenance-enabled">
+                  {$t("systemPage.maintenance.enabled")}
+                </FieldLabel>
+                <FieldDescription>
+                  {$t("systemPage.maintenance.enabledHint")}
+                </FieldDescription>
               </div>
               <Switch
                 id="maintenance-enabled"
@@ -501,9 +501,9 @@
             </Field>
             <Separator />
             <Field>
-              <FieldLabel for="maintenance-message"
-                >{$t("systemPage.maintenance.message")}</FieldLabel
-              >
+              <FieldLabel for="maintenance-message">
+                {$t("systemPage.maintenance.message")}
+              </FieldLabel>
               <Input
                 id="maintenance-message"
                 bind:value={config.maintenanceMessage}
@@ -528,19 +528,19 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.registration.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.registration.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.registration.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent class="flex flex-col gap-4">
             <Field orientation="horizontal">
               <div class="flex flex-1 flex-col gap-1">
-                <FieldLabel for="open-registration"
-                  >{$t("systemPage.registration.open")}</FieldLabel
-                >
-                <FieldDescription
-                  >{$t("systemPage.registration.openHint")}</FieldDescription
-                >
+                <FieldLabel for="open-registration">
+                  {$t("systemPage.registration.open")}
+                </FieldLabel>
+                <FieldDescription>
+                  {$t("systemPage.registration.openHint")}
+                </FieldDescription>
               </div>
               <Switch
                 id="open-registration"
@@ -551,12 +551,12 @@
             <Separator />
             <Field orientation="horizontal">
               <div class="flex flex-1 flex-col gap-1">
-                <FieldLabel for="manual-review"
-                  >{$t("systemPage.registration.manual")}</FieldLabel
-                >
-                <FieldDescription
-                  >{$t("systemPage.registration.manualHint")}</FieldDescription
-                >
+                <FieldLabel for="manual-review">
+                  {$t("systemPage.registration.manual")}
+                </FieldLabel>
+                <FieldDescription>
+                  {$t("systemPage.registration.manualHint")}
+                </FieldDescription>
               </div>
               <Switch
                 id="manual-review"
@@ -577,9 +577,9 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.defaults.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.defaults.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.defaults.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
@@ -606,22 +606,23 @@
                           label={$t(`roles.${role.id}`, {
                             defaultValue: role.name,
                           })}
-                          >{$t(`roles.${role.id}`, {
-                            defaultValue: role.name,
-                          })}</SelectItem
                         >
+                          {$t(`roles.${role.id}`, {
+                            defaultValue: role.name,
+                          })}
+                        </SelectItem>
                       {/each}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                <FieldDescription
-                  >{$t("systemPage.defaults.roleHint")}</FieldDescription
-                >
+                <FieldDescription>
+                  {$t("systemPage.defaults.roleHint")}
+                </FieldDescription>
               </Field>
               <Field>
-                <FieldLabel for="welcome-message"
-                  >{$t("systemPage.defaults.welcome")}</FieldLabel
-                >
+                <FieldLabel for="welcome-message">
+                  {$t("systemPage.defaults.welcome")}
+                </FieldLabel>
                 <Input
                   id="welcome-message"
                   bind:value={config.welcomeMessage}
@@ -647,19 +648,19 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.smtp.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.smtp.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.smtp.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent class="flex flex-col gap-4">
             <Field orientation="horizontal">
               <div class="flex flex-1 flex-col gap-1">
-                <FieldLabel for="smtp-enabled"
-                  >{$t("systemPage.smtp.enabled")}</FieldLabel
-                >
-                <FieldDescription
-                  >{$t("systemPage.smtp.enabledHint")}</FieldDescription
-                >
+                <FieldLabel for="smtp-enabled">
+                  {$t("systemPage.smtp.enabled")}
+                </FieldLabel>
+                <FieldDescription>
+                  {$t("systemPage.smtp.enabledHint")}
+                </FieldDescription>
               </div>
               <Switch
                 id="smtp-enabled"
@@ -717,9 +718,9 @@
             <FieldGroup>
               <div class="grid gap-4 md:grid-cols-2">
                 <Field>
-                  <FieldLabel for="smtp-host"
-                    >{$t("systemPage.smtp.host")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-host">
+                    {$t("systemPage.smtp.host")}
+                  </FieldLabel>
                   <Input
                     id="smtp-host"
                     bind:value={config.smtpHost}
@@ -731,9 +732,9 @@
                   />
                 </Field>
                 <Field>
-                  <FieldLabel for="smtp-port"
-                    >{$t("systemPage.smtp.port")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-port">
+                    {$t("systemPage.smtp.port")}
+                  </FieldLabel>
                   <Input
                     id="smtp-port"
                     bind:value={smtpPort}
@@ -749,9 +750,9 @@
               </div>
               <div class="grid gap-4 md:grid-cols-2">
                 <Field>
-                  <FieldLabel for="smtp-username"
-                    >{$t("systemPage.smtp.username")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-username">
+                    {$t("systemPage.smtp.username")}
+                  </FieldLabel>
                   <Input
                     id="smtp-username"
                     bind:value={config.smtpUsername}
@@ -763,9 +764,9 @@
                   />
                 </Field>
                 <Field>
-                  <FieldLabel for="smtp-password"
-                    >{$t("systemPage.smtp.password")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-password">
+                    {$t("systemPage.smtp.password")}
+                  </FieldLabel>
                   <Input
                     id="smtp-password"
                     bind:value={smtpPassword}
@@ -778,9 +779,9 @@
               </div>
               <div class="grid gap-4 md:grid-cols-2">
                 <Field>
-                  <FieldLabel for="smtp-from-name"
-                    >{$t("systemPage.smtp.fromName")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-from-name">
+                    {$t("systemPage.smtp.fromName")}
+                  </FieldLabel>
                   <Input
                     id="smtp-from-name"
                     bind:value={config.smtpFromName}
@@ -790,9 +791,9 @@
                   />
                 </Field>
                 <Field>
-                  <FieldLabel for="smtp-from-email"
-                    >{$t("systemPage.smtp.fromEmail")}</FieldLabel
-                  >
+                  <FieldLabel for="smtp-from-email">
+                    {$t("systemPage.smtp.fromEmail")}
+                  </FieldLabel>
                   <Input
                     id="smtp-from-email"
                     bind:value={config.smtpFromEmail}
@@ -807,12 +808,12 @@
               </div>
               <Field orientation="horizontal">
                 <div class="flex flex-1 flex-col gap-1">
-                  <FieldLabel for="smtp-ssl"
-                    >{$t("systemPage.smtp.ssl")}</FieldLabel
-                  >
-                  <FieldDescription
-                    >{$t("systemPage.smtp.sslHint")}</FieldDescription
-                  >
+                  <FieldLabel for="smtp-ssl">
+                    {$t("systemPage.smtp.ssl")}
+                  </FieldLabel>
+                  <FieldDescription>
+                    {$t("systemPage.smtp.sslHint")}
+                  </FieldDescription>
                 </div>
                 <Switch
                   id="smtp-ssl"
@@ -833,9 +834,9 @@
         <Card variant="plain" class="max-w-3xl">
           <CardHeader>
             <CardTitle>{$t("systemPage.testEmail.title")}</CardTitle>
-            <CardDescription
-              >{$t("systemPage.testEmail.description")}</CardDescription
-            >
+            <CardDescription>
+              {$t("systemPage.testEmail.description")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -847,9 +848,9 @@
             >
               <FieldGroup>
                 <Field>
-                  <FieldLabel for="test-email"
-                    >{$t("systemPage.testEmail.recipient")}</FieldLabel
-                  >
+                  <FieldLabel for="test-email">
+                    {$t("systemPage.testEmail.recipient")}
+                  </FieldLabel>
                   <Input
                     id="test-email"
                     bind:value={testEmailAddr}

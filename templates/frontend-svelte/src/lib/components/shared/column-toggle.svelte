@@ -56,9 +56,9 @@
         </DropdownMenuCheckboxItem>
       {/each}
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={onReset}
-        >{$t("common.table.resetColumns")}</DropdownMenuItem
-      >
+      <DropdownMenuItem onSelect={onReset}>
+        {$t("common.table.resetColumns")}
+      </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 {/if}

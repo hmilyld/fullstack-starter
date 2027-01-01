@@ -69,12 +69,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("auth.register.submit")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <AuthShell>
   <div class="flex flex-col gap-6">
@@ -90,9 +90,9 @@
     {#if registrationDisabled}
       <Alert>
         <AlertTitle>{$t("auth.register.disabledTitle")}</AlertTitle>
-        <AlertDescription
-          >{$t("auth.register.disabledDescription")}</AlertDescription
-        >
+        <AlertDescription>
+          {$t("auth.register.disabledDescription")}
+        </AlertDescription>
       </Alert>
     {/if}
     {#if manualReview}
