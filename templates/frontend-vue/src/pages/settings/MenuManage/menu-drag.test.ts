@@ -109,6 +109,27 @@ describe("menu-drag", () => {
     ])
   })
 
+  it("appends an item when dropped on its own group body", () => {
+    const next = applyMenuDrag(
+      makeConfig(),
+      {
+        type: "item",
+        initialIndex: 0,
+        index: 0,
+        groupId: "management",
+        initialGroup: "management",
+        group: "management",
+        permissionCode: "users",
+      },
+      { type: "group-drop", groupId: "management", index: 2 }
+    )
+
+    expect(next.groups[1].items.map((item) => item.permissionCode)).toEqual([
+      "roles",
+      "users",
+    ])
+  })
+
   it("moves an item into another group", () => {
     const next = applyMenuDrag(
       makeConfig(),

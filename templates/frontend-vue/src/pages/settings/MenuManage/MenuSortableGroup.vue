@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import type { MenuGroup, MenuItem, MenuOperation } from "@/types/menu"
 import { translateOr } from "@/lib/label"
 import {
+  MENU_SORTABLE_COLLISION_PRIORITY,
   groupSortableId,
   type MenuDragData,
 } from "@/pages/settings/MenuManage/menu-drag"
@@ -85,6 +86,7 @@ const { isDragging } = useSortable({
   element,
   handle,
   disabled: computed(() => !props.canReorder),
+  collisionPriority: MENU_SORTABLE_COLLISION_PRIORITY,
   data: computed<MenuDragData>(() => ({
     type: "group",
     groupId: props.group.id,
