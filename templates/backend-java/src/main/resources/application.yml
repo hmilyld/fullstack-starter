@@ -36,6 +36,8 @@ sa-token:
   is-concurrent: true
   is-share: true
   token-style: uuid
+  token-name: Authorization
+  token-prefix: Bearer
   is-log: false
   is-read-header: true
   is-read-body: false
