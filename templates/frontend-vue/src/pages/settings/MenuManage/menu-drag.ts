@@ -26,6 +26,12 @@ export type MenuDragTarget = {
   index: number
 }
 
+/**
+ * sortable 项/分组的碰撞优先级，对应 @dnd-kit/abstract 的 CollisionPriority.Highest。
+ * 指针落在菜单项上时优先命中该项，避免被同组的 group-drop 容器抢占。
+ */
+export const MENU_SORTABLE_COLLISION_PRIORITY = 4
+
 export const groupSortableId = (groupId: string) => `group:${groupId}`
 export const itemSortableId = (groupId: string, permissionCode: string) =>
   `item:${groupId}:${permissionCode}`
@@ -120,8 +126,12 @@ export function applyMenuDrag(
   const next = cloneMenuConfig(config)
   const sourceGroupId = source.initialGroup ?? source.groupId
   const targetGroupId = source.group ?? target?.groupId ?? sourceGroupId
-  const nextGroupIndex =
-    targetGroupId !== sourceGroupId && target
+  const sameGroup = targetGroupId === sourceGroupId
+  const nextGroupIndex = sameGroup
+    ? target?.type === "group-drop"
+      ? target.index
+      : source.index
+    : target
       ? target.type === "group"
         ? Number.MAX_SAFE_INTEGER
         : target.index
