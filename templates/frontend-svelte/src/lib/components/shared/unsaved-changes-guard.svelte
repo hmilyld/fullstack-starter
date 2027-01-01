@@ -64,12 +64,12 @@
       </AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
-      <AlertDialogCancel onclick={stay}
-        >{$t("common.unsaved.stay")}</AlertDialogCancel
-      >
-      <AlertDialogAction onclick={proceed}
-        >{$t("common.unsaved.discard")}</AlertDialogAction
-      >
+      <AlertDialogCancel onclick={stay}>
+        {$t("common.unsaved.stay")}
+      </AlertDialogCancel>
+      <AlertDialogAction onclick={proceed}>
+        {$t("common.unsaved.discard")}
+      </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>

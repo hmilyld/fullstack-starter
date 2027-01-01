@@ -53,9 +53,9 @@
       <Breadcrumb class="hidden md:block">
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink href="/dashboard"
-              >{$t("common.admin")}</BreadcrumbLink
-            >
+            <BreadcrumbLink href="/dashboard">
+              {$t("common.admin")}
+            </BreadcrumbLink>
           </BreadcrumbItem>
           {#each crumbs as crumb, index (crumb.path)}
             <BreadcrumbSeparator />

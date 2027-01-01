@@ -384,12 +384,12 @@
   const densityState = useTableDensity("ai-models")
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("aiModelPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader
@@ -404,8 +404,9 @@
   >
     <TabsList>
       <TabsTrigger value="models">{$t("aiModelPage.tabs.models")}</TabsTrigger>
-      <TabsTrigger value="presets">{$t("aiModelPage.tabs.presets")}</TabsTrigger
-      >
+      <TabsTrigger value="presets">
+        {$t("aiModelPage.tabs.presets")}
+      </TabsTrigger>
     </TabsList>
 
     <TabsContent value="models" class="flex flex-col gap-(--page-gap)">
@@ -563,11 +564,11 @@
                     onclick={() => handleEdit(row)}
                   >
                     <Pencil />
-                    <span class="sr-only"
-                      >{$t("aiModelPage.model.editSrOnly", {
+                    <span class="sr-only">
+                      {$t("aiModelPage.model.editSrOnly", {
                         name: row.alias,
-                      })}</span
-                    >
+                      })}
+                    </span>
                   </Button>
                 {/if}
                 <RowActions
@@ -637,16 +638,16 @@
               {/each}
             </SelectContent>
           </Select>
-          <FieldDescription
-            >{$t("aiModelPage.model.form.presetHint")}</FieldDescription
-          >
+          <FieldDescription>
+            {$t("aiModelPage.model.form.presetHint")}
+          </FieldDescription>
         </Field>
       {/if}
 
       <Field>
-        <FieldLabel for="model-alias"
-          >{$t("aiModelPage.model.form.alias")}</FieldLabel
-        >
+        <FieldLabel for="model-alias">
+          {$t("aiModelPage.model.form.alias")}
+        </FieldLabel>
         <Input
           id="model-alias"
           bind:value={editForm.alias}
@@ -658,14 +659,14 @@
           pattern="^[a-zA-Z0-9_-]+$"
           title={$t("aiModelPage.model.form.aliasPattern")}
         />
-        <FieldDescription
-          >{$t("aiModelPage.model.form.aliasHint")}</FieldDescription
-        >
+        <FieldDescription>
+          {$t("aiModelPage.model.form.aliasHint")}
+        </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel for="model-name"
-          >{$t("aiModelPage.model.form.modelName")}</FieldLabel
-        >
+        <FieldLabel for="model-name">
+          {$t("aiModelPage.model.form.modelName")}
+        </FieldLabel>
         <Input
           id="model-name"
           bind:value={editForm.modelName}
@@ -677,9 +678,9 @@
         />
       </Field>
       <Field>
-        <FieldLabel for="model-api-url"
-          >{$t("aiModelPage.model.form.apiUrl")}</FieldLabel
-        >
+        <FieldLabel for="model-api-url">
+          {$t("aiModelPage.model.form.apiUrl")}
+        </FieldLabel>
         <Input
           id="model-api-url"
           bind:value={editForm.apiUrl}
@@ -692,9 +693,9 @@
         />
       </Field>
       <Field>
-        <FieldLabel for="model-api-key"
-          >{$t("aiModelPage.model.form.apiKey")}</FieldLabel
-        >
+        <FieldLabel for="model-api-key">
+          {$t("aiModelPage.model.form.apiKey")}
+        </FieldLabel>
         <PasswordInput
           id="model-api-key"
           bind:value={editForm.apiKey}
@@ -704,9 +705,9 @@
         />
       </Field>
       <Field>
-        <FieldLabel for="model-description"
-          >{$t("aiModelPage.model.form.description")}</FieldLabel
-        >
+        <FieldLabel for="model-description">
+          {$t("aiModelPage.model.form.description")}
+        </FieldLabel>
         <Textarea
           id="model-description"
           bind:value={editForm.description}
@@ -718,12 +719,12 @@
       </Field>
       <Field orientation="horizontal">
         <div class="flex flex-1 flex-col gap-1">
-          <FieldLabel for="model-default"
-            >{$t("aiModelPage.model.form.defaultLabel")}</FieldLabel
-          >
-          <FieldDescription
-            >{$t("aiModelPage.model.form.defaultHint")}</FieldDescription
-          >
+          <FieldLabel for="model-default">
+            {$t("aiModelPage.model.form.defaultLabel")}
+          </FieldLabel>
+          <FieldDescription>
+            {$t("aiModelPage.model.form.defaultHint")}
+          </FieldDescription>
         </div>
         <Switch
           id="model-default"
@@ -764,25 +765,25 @@
         </div>
         {#if testResult?.responseTime != null}
           <div class="flex items-center justify-between text-sm">
-            <span class="text-muted-foreground"
-              >{$t("aiModelPage.test.responseTime")}</span
-            >
+            <span class="text-muted-foreground">
+              {$t("aiModelPage.test.responseTime")}
+            </span>
             <span class="font-medium">{testResult.responseTime} ms</span>
           </div>
         {/if}
         {#if testResult?.model}
           <div class="flex items-center justify-between text-sm">
-            <span class="text-muted-foreground"
-              >{$t("aiModelPage.test.actualModel")}</span
-            >
+            <span class="text-muted-foreground">
+              {$t("aiModelPage.test.actualModel")}
+            </span>
             <span class="font-medium">{testResult.model}</span>
           </div>
         {/if}
       </div>
       <DialogFooter>
-        <Button onclick={() => (testResult = null)}
-          >{$t("aiModelPage.test.close")}</Button
-        >
+        <Button onclick={() => (testResult = null)}>
+          {$t("aiModelPage.test.close")}
+        </Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>

@@ -60,12 +60,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("auth.login.submit")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <AuthShell>
   <div class="flex flex-col gap-6">

@@ -28,15 +28,15 @@
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end">
     <DropdownMenuGroup>
-      <DropdownMenuItem onSelect={() => setTheme("light")}
-        >{$t("appearance.light")}</DropdownMenuItem
-      >
-      <DropdownMenuItem onSelect={() => setTheme("dark")}
-        >{$t("appearance.dark")}</DropdownMenuItem
-      >
-      <DropdownMenuItem onSelect={() => setTheme("system")}
-        >{$t("appearance.system")}</DropdownMenuItem
-      >
+      <DropdownMenuItem onSelect={() => setTheme("light")}>
+        {$t("appearance.light")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setTheme("dark")}>
+        {$t("appearance.dark")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setTheme("system")}>
+        {$t("appearance.system")}
+      </DropdownMenuItem>
     </DropdownMenuGroup>
   </DropdownMenuContent>
 </DropdownMenu>

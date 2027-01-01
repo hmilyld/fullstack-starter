@@ -296,9 +296,9 @@
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectItem value="all" label={$t("aiModelPage.preset.allGroups")}
-            >{$t("aiModelPage.preset.allGroups")}</SelectItem
-          >
+          <SelectItem value="all" label={$t("aiModelPage.preset.allGroups")}>
+            {$t("aiModelPage.preset.allGroups")}
+          </SelectItem>
           {#each groups as group (group)}
             <SelectItem value={group} label={group}>{group}</SelectItem>
           {/each}
@@ -360,9 +360,9 @@
   >
     {#snippet emptyAction()}
       {#if debouncedSearch.value || selectedGroup}
-        <Button variant="outline" onclick={clearFilters}
-          >{$t("aiModelPage.preset.clearFilter")}</Button
-        >
+        <Button variant="outline" onclick={clearFilters}>
+          {$t("aiModelPage.preset.clearFilter")}
+        </Button>
       {:else if auth.hasPermission("ai_models.presets.create")}
         <Button onclick={handleAdd}>
           <Plus data-icon="inline-start" />
@@ -382,11 +382,11 @@
           </Badge>
         {/snippet}
         {#snippet meta()}
-          <span
-            >{$t("aiModelPage.preset.sortMeta", {
+          <span>
+            {$t("aiModelPage.preset.sortMeta", {
               order: row.sortOrder,
-            })}</span
-          >
+            })}
+          </span>
         {/snippet}
         {#snippet actions()}
           <RowActions actions={buildPresetActions(row)} />
@@ -422,11 +422,11 @@
               onclick={() => handleEdit(row)}
             >
               <Pencil />
-              <span class="sr-only"
-                >{$t("aiModelPage.preset.editSrOnly", {
+              <span class="sr-only">
+                {$t("aiModelPage.preset.editSrOnly", {
                   name: row.alias,
-                })}</span
-              >
+                })}
+              </span>
             </Button>
           {/if}
           <RowActions
@@ -454,9 +454,9 @@
 >
   <FieldGroup>
     <Field>
-      <FieldLabel for="preset-group"
-        >{$t("aiModelPage.preset.form.group")}</FieldLabel
-      >
+      <FieldLabel for="preset-group">
+        {$t("aiModelPage.preset.form.group")}
+      </FieldLabel>
       <Input
         id="preset-group"
         bind:value={editForm.group}
@@ -465,14 +465,14 @@
         placeholder={$t("aiModelPage.preset.form.groupPlaceholder")}
         required
       />
-      <FieldDescription
-        >{$t("aiModelPage.preset.form.groupHint")}</FieldDescription
-      >
+      <FieldDescription>
+        {$t("aiModelPage.preset.form.groupHint")}
+      </FieldDescription>
     </Field>
     <Field>
-      <FieldLabel for="preset-alias"
-        >{$t("aiModelPage.preset.form.alias")}</FieldLabel
-      >
+      <FieldLabel for="preset-alias">
+        {$t("aiModelPage.preset.form.alias")}
+      </FieldLabel>
       <Input
         id="preset-alias"
         bind:value={editForm.alias}
@@ -486,9 +486,9 @@
       />
     </Field>
     <Field>
-      <FieldLabel for="preset-model-name"
-        >{$t("aiModelPage.preset.form.modelName")}</FieldLabel
-      >
+      <FieldLabel for="preset-model-name">
+        {$t("aiModelPage.preset.form.modelName")}
+      </FieldLabel>
       <Input
         id="preset-model-name"
         bind:value={editForm.modelName}
@@ -500,9 +500,9 @@
       />
     </Field>
     <Field>
-      <FieldLabel for="preset-api-url"
-        >{$t("aiModelPage.preset.form.apiUrl")}</FieldLabel
-      >
+      <FieldLabel for="preset-api-url">
+        {$t("aiModelPage.preset.form.apiUrl")}
+      </FieldLabel>
       <Input
         id="preset-api-url"
         bind:value={editForm.apiUrl}
@@ -515,9 +515,9 @@
       />
     </Field>
     <Field>
-      <FieldLabel for="preset-description"
-        >{$t("aiModelPage.preset.form.description")}</FieldLabel
-      >
+      <FieldLabel for="preset-description">
+        {$t("aiModelPage.preset.form.description")}
+      </FieldLabel>
       <Textarea
         id="preset-description"
         bind:value={editForm.description}
@@ -529,9 +529,9 @@
     </Field>
     <div class="grid gap-4 md:grid-cols-2">
       <Field>
-        <FieldLabel for="preset-sort-order"
-          >{$t("aiModelPage.preset.form.sortOrder")}</FieldLabel
-        >
+        <FieldLabel for="preset-sort-order">
+          {$t("aiModelPage.preset.form.sortOrder")}
+        </FieldLabel>
         <Input
           id="preset-sort-order"
           value={editForm.sortOrder}
@@ -546,12 +546,12 @@
       </Field>
       <Field orientation="horizontal">
         <div class="flex flex-1 flex-col gap-1">
-          <FieldLabel for="preset-active"
-            >{$t("aiModelPage.preset.form.active")}</FieldLabel
-          >
-          <FieldDescription
-            >{$t("aiModelPage.preset.form.activeHint")}</FieldDescription
-          >
+          <FieldLabel for="preset-active">
+            {$t("aiModelPage.preset.form.active")}
+          </FieldLabel>
+          <FieldDescription>
+            {$t("aiModelPage.preset.form.activeHint")}
+          </FieldDescription>
         </div>
         <Switch
           id="preset-active"

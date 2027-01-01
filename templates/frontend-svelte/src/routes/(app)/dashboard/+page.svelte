@@ -195,12 +195,12 @@
   })
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("dashboard.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader

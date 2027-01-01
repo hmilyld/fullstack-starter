@@ -474,12 +474,12 @@
   ])
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("users.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader title={$t("users.title")} description={$t("users.description")} />
@@ -566,9 +566,9 @@
     >
       {#snippet emptyAction()}
         {#if debouncedSearch.value}
-          <Button variant="outline" onclick={() => urlState.setSearch("")}
-            >{$t("users.clearSearch")}</Button
-          >
+          <Button variant="outline" onclick={() => urlState.setSearch("")}>
+            {$t("users.clearSearch")}
+          </Button>
         {:else if auth.hasPermission("users.create")}
           <Button onclick={handleAdd}>
             <Plus data-icon="inline-start" />
@@ -663,9 +663,9 @@
                 onclick={() => handleEdit(row)}
               >
                 <Pencil />
-                <span class="sr-only"
-                  >{$t("users.editSrOnly", { name: row.name })}</span
-                >
+                <span class="sr-only">
+                  {$t("users.editSrOnly", { name: row.name })}
+                </span>
               </Button>
             {/if}
             <RowActions
@@ -719,11 +719,11 @@
           </SelectTrigger>
           <SelectContent>
             {#each roles as role (role.id)}
-              <SelectItem value={role.id}
-                >{$t(`roles.${role.id}`, {
+              <SelectItem value={role.id}>
+                {$t(`roles.${role.id}`, {
                   defaultValue: role.name,
-                })}</SelectItem
-              >
+                })}
+              </SelectItem>
             {/each}
           </SelectContent>
         </Select>
@@ -795,11 +795,11 @@
             <SelectContent>
               <SelectGroup>
                 {#each roles as role (role.id)}
-                  <SelectItem value={role.id}
-                    >{$t(`roles.${role.id}`, {
+                  <SelectItem value={role.id}>
+                    {$t(`roles.${role.id}`, {
                       defaultValue: role.name,
-                    })}</SelectItem
-                  >
+                    })}
+                  </SelectItem>
                 {/each}
               </SelectGroup>
             </SelectContent>
@@ -844,11 +844,11 @@
           <SelectContent>
             <SelectGroup>
               {#each roles as role (role.id)}
-                <SelectItem value={role.id}
-                  >{$t(`roles.${role.id}`, {
+                <SelectItem value={role.id}>
+                  {$t(`roles.${role.id}`, {
                     defaultValue: role.name,
-                  })}</SelectItem
-                >
+                  })}
+                </SelectItem>
               {/each}
             </SelectGroup>
           </SelectContent>
@@ -893,9 +893,9 @@
             >
               <RefreshCw />
             </Button>
-            <Button variant="outline" onclick={() => void copyPassword()}
-              >{$t("users.reset.copy")}</Button
-            >
+            <Button variant="outline" onclick={() => void copyPassword()}>
+              {$t("users.reset.copy")}
+            </Button>
           </div>
           <p class="text-sm text-muted-foreground">{$t("users.reset.hint")}</p>
         </Field>

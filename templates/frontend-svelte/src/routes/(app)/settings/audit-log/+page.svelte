@@ -229,12 +229,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("auditLogPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 {#snippet statusBadge(row: AuditLog)}
   <Badge variant={statusBadgeVariant(row.status)}>
@@ -308,9 +308,9 @@
       </div>
       {#if activeFilters.length > 0}
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-muted-foreground"
-            >{$t("auditLogPage.currentFilters")}</span
-          >
+          <span class="text-xs text-muted-foreground">
+            {$t("auditLogPage.currentFilters")}
+          </span>
           {#each activeFilters as filter (filter.key)}
             <Button
               variant="secondary"
@@ -338,9 +338,9 @@
       >
         <SheetHeader class="border-b p-4 pr-14">
           <SheetTitle>{$t("auditLogPage.sheetTitle")}</SheetTitle>
-          <SheetDescription
-            >{$t("auditLogPage.sheetDescription")}</SheetDescription
-          >
+          <SheetDescription>
+            {$t("auditLogPage.sheetDescription")}
+          </SheetDescription>
         </SheetHeader>
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           <AuditFilterFields bind:value={draft} prefix="audit-mobile" />
@@ -349,9 +349,9 @@
           <Button variant="outline" class="flex-1" onclick={resetAndClose}>
             {$t("auditLogPage.reset")}
           </Button>
-          <Button class="flex-1" onclick={searchAndClose}
-            >{$t("auditLogPage.apply")}</Button
-          >
+          <Button class="flex-1" onclick={searchAndClose}>
+            {$t("auditLogPage.apply")}
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -379,9 +379,9 @@
     >
       {#snippet emptyAction()}
         {#if activeFilters.length > 0}
-          <Button variant="outline" onclick={handleReset}
-            >{$t("auditLogPage.clearFilter")}</Button
-          >
+          <Button variant="outline" onclick={handleReset}>
+            {$t("auditLogPage.clearFilter")}
+          </Button>
         {/if}
       {/snippet}
 

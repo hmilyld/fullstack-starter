@@ -881,12 +881,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("menuPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader
@@ -910,9 +910,9 @@
         </InputGroupAddon>
       </InputGroup>
       {#if saving}
-        <span class="text-xs text-muted-foreground"
-          >{$t("menuPage.saving")}</span
-        >
+        <span class="text-xs text-muted-foreground">
+          {$t("menuPage.saving")}
+        </span>
       {/if}
       {#if canViewOverview}
         <Button
@@ -936,9 +936,9 @@
         </Button>
       {/if}
       {#if search.trim()}
-        <span class="text-xs text-muted-foreground"
-          >{$t("menuPage.dragPaused")}</span
-        >
+        <span class="text-xs text-muted-foreground">
+          {$t("menuPage.dragPaused")}
+        </span>
       {/if}
     {/snippet}
 
@@ -970,9 +970,9 @@
         title={$t("menuPage.emptySearchTitle")}
         description={$t("menuPage.emptySearchDescription")}
       >
-        <Button variant="outline" onclick={() => (search = "")}
-          >{$t("menuPage.clearSearch")}</Button
-        >
+        <Button variant="outline" onclick={() => (search = "")}>
+          {$t("menuPage.clearSearch")}
+        </Button>
       </EmptyState>
     {:else if isCompact.matches}
       <div class="flex flex-col gap-4">
@@ -1011,9 +1011,9 @@
                       onclick={() => openCreateItem(group.id)}
                     >
                       <Plus data-icon="inline-start" />
-                      <span class="hidden md:inline"
-                        >{$t("menuPage.actions.addMenu")}</span
-                      >
+                      <span class="hidden md:inline">
+                        {$t("menuPage.actions.addMenu")}
+                      </span>
                     </Button>
                   {/if}
                   <RowActions
@@ -1064,14 +1064,14 @@
                             {menuLabel(item)}
                           </p>
                           {#if item.isSystem}
-                            <Badge variant="outline"
-                              >{$t("menuPage.builtIn")}</Badge
-                            >
+                            <Badge variant="outline">
+                              {$t("menuPage.builtIn")}
+                            </Badge>
                           {/if}
                           {#if item.hidden}
-                            <Badge variant="secondary"
-                              >{$t("menuPage.hidden")}</Badge
-                            >
+                            <Badge variant="secondary">
+                              {$t("menuPage.hidden")}
+                            </Badge>
                           {/if}
                         </div>
                         <p class="truncate text-xs text-muted-foreground">
@@ -1150,9 +1150,9 @@
                                 <KeyRound
                                   class="size-3.5 shrink-0 text-muted-foreground"
                                 />
-                                <span class="truncate text-sm"
-                                  >{operation.name}</span
-                                >
+                                <span class="truncate text-sm">
+                                  {operation.name}
+                                </span>
                                 <Badge
                                   variant="secondary"
                                   class="font-mono text-[10px] max-md:hidden"
@@ -1191,15 +1191,15 @@
           <TableRow class="bg-muted/50 hover:bg-muted/50">
             <TableHead class="w-[35%]">{$t("menuPage.columns.name")}</TableHead>
             <TableHead class="w-[10%]">{$t("menuPage.columns.type")}</TableHead>
-            <TableHead class="w-[27%]"
-              >{$t("menuPage.columns.routeOrCode")}</TableHead
-            >
-            <TableHead class="hidden w-[12%] lg:table-cell"
-              >{$t("menuPage.columns.marker")}</TableHead
-            >
-            <TableHead class="sticky right-0 w-[16%] bg-muted/50 text-right"
-              >{$t("menuPage.columns.actions")}</TableHead
-            >
+            <TableHead class="w-[27%]">
+              {$t("menuPage.columns.routeOrCode")}
+            </TableHead>
+            <TableHead class="hidden w-[12%] lg:table-cell">
+              {$t("menuPage.columns.marker")}
+            </TableHead>
+            <TableHead class="sticky right-0 w-[16%] bg-muted/50 text-right">
+              {$t("menuPage.columns.actions")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -1244,9 +1244,9 @@
                       <GripVertical />
                     </Button>
                   {/if}
-                  <span class="truncate text-sm font-medium"
-                    >{groupLabel(group)}</span
-                  >
+                  <span class="truncate text-sm font-medium">
+                    {groupLabel(group)}
+                  </span>
                   {#if group.isSystem}
                     <Badge variant="outline">{$t("menuPage.builtIn")}</Badge>
                   {/if}
@@ -1255,14 +1255,13 @@
                   </span>
                 </div>
               </TableCell>
-              <TableCell
-                ><Badge variant="outline">{$t("menuPage.groupType")}</Badge
-                ></TableCell
-              >
+              <TableCell>
+                <Badge variant="outline">{$t("menuPage.groupType")}</Badge>
+              </TableCell>
               <TableCell class="text-muted-foreground">—</TableCell>
-              <TableCell class="hidden text-muted-foreground lg:table-cell"
-                >—</TableCell
-              >
+              <TableCell class="hidden text-muted-foreground lg:table-cell">
+                —
+              </TableCell>
               <TableCell class="sticky right-0 bg-inherit text-right">
                 <div class="flex items-center justify-end gap-1">
                   {#if canCreate}
@@ -1350,18 +1349,18 @@
                       <MenuIcon name={item.icon} class="size-4 shrink-0" />
                       <div class="flex min-w-0 flex-col">
                         <div class="flex min-w-0 items-center gap-1.5">
-                          <span class="truncate text-sm font-medium"
-                            >{menuLabel(item)}</span
-                          >
+                          <span class="truncate text-sm font-medium">
+                            {menuLabel(item)}
+                          </span>
                           {#if item.isSystem}
-                            <Badge variant="outline"
-                              >{$t("menuPage.builtIn")}</Badge
-                            >
+                            <Badge variant="outline">
+                              {$t("menuPage.builtIn")}
+                            </Badge>
                           {/if}
                           {#if item.hidden}
-                            <Badge variant="secondary" class="lg:hidden"
-                              >{$t("menuPage.hidden")}</Badge
-                            >
+                            <Badge variant="secondary" class="lg:hidden">
+                              {$t("menuPage.hidden")}
+                            </Badge>
                           {/if}
                           <span class="text-xs text-muted-foreground">
                             {$t("menuPage.operationCount", {
@@ -1372,15 +1371,17 @@
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell><Badge>{$t("menuPage.menuType")}</Badge></TableCell
-                  >
+                  <TableCell>
+                    <Badge>{$t("menuPage.menuType")}</Badge>
+                  </TableCell>
                   <TableCell>
                     <div class="flex min-w-0 flex-col">
                       <span class="truncate text-sm">{item.route}</span>
                       <span
                         class="truncate font-mono text-[11px] text-muted-foreground"
-                        >{item.permissionCode}</span
                       >
+                        {item.permissionCode}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell class="hidden lg:table-cell">
@@ -1457,20 +1458,21 @@
                           <span class="truncate text-sm">{operation.name}</span>
                         </div>
                       </TableCell>
-                      <TableCell
-                        ><Badge variant="secondary"
-                          >{$t("menuPage.operationType")}</Badge
-                        ></TableCell
-                      >
                       <TableCell>
-                        <span class="truncate font-mono text-xs"
-                          >{operation.code}</span
-                        >
+                        <Badge variant="secondary">
+                          {$t("menuPage.operationType")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <span class="truncate font-mono text-xs">
+                          {operation.code}
+                        </span>
                       </TableCell>
                       <TableCell
                         class="hidden text-muted-foreground lg:table-cell"
-                        >—</TableCell
                       >
+                        —
+                      </TableCell>
                       <TableCell class="sticky right-0 bg-inherit text-right">
                         <div class="flex items-center justify-end gap-1">
                           {#if canEditOperation}
@@ -1524,9 +1526,9 @@
   >
     <FieldGroup>
       <Field>
-        <FieldLabel for="group-name"
-          >{$t("menuPage.dialogs.group.name")}</FieldLabel
-        >
+        <FieldLabel for="group-name">
+          {$t("menuPage.dialogs.group.name")}
+        </FieldLabel>
         <Input
           id="group-name"
           bind:value={groupName}
@@ -1549,9 +1551,9 @@
   >
     <FieldGroup>
       <Field>
-        <FieldLabel for="item-code"
-          >{$t("menuPage.dialogs.item.code")}</FieldLabel
-        >
+        <FieldLabel for="item-code">
+          {$t("menuPage.dialogs.item.code")}
+        </FieldLabel>
         <Input
           id="item-code"
           bind:value={itemForm.permissionCode}
@@ -1565,9 +1567,9 @@
         />
       </Field>
       <Field>
-        <FieldLabel for="item-name"
-          >{$t("menuPage.dialogs.item.name")}</FieldLabel
-        >
+        <FieldLabel for="item-name">
+          {$t("menuPage.dialogs.item.name")}
+        </FieldLabel>
         <Input
           id="item-name"
           bind:value={itemForm.name}
@@ -1604,9 +1606,9 @@
         </Select>
       </Field>
       <Field>
-        <FieldLabel for="item-route"
-          >{$t("menuPage.dialogs.item.route")}</FieldLabel
-        >
+        <FieldLabel for="item-route">
+          {$t("menuPage.dialogs.item.route")}
+        </FieldLabel>
         <Input
           id="item-route"
           bind:value={itemForm.route}
@@ -1623,9 +1625,9 @@
       </Field>
       <Field orientation="horizontal">
         <div class="flex flex-1 flex-col gap-1">
-          <FieldLabel for="item-visible"
-            >{$t("menuPage.dialogs.item.visible")}</FieldLabel
-          >
+          <FieldLabel for="item-visible">
+            {$t("menuPage.dialogs.item.visible")}
+          </FieldLabel>
           <FieldDescription>
             {editingItem?.permissionCode === "menus" ||
             editingItem?.permissionCode === "settings"
@@ -1651,9 +1653,9 @@
   >
     <FieldGroup>
       <Field>
-        <FieldLabel for="operation-name"
-          >{$t("menuPage.dialogs.operation.name")}</FieldLabel
-        >
+        <FieldLabel for="operation-name">
+          {$t("menuPage.dialogs.operation.name")}
+        </FieldLabel>
         <Input
           id="operation-name"
           bind:value={operationForm.name}
@@ -1683,11 +1685,11 @@
             <SelectContent>
               <SelectGroup>
                 {#each OPERATION_PRESETS as preset (preset.verb)}
-                  <SelectItem value={preset.verb}
-                    >{$t(`menuPage.verbs.${preset.verb}`, {
+                  <SelectItem value={preset.verb}>
+                    {$t(`menuPage.verbs.${preset.verb}`, {
                       defaultValue: preset.label,
-                    })}</SelectItem
-                  >
+                    })}
+                  </SelectItem>
                 {/each}
               </SelectGroup>
             </SelectContent>
@@ -1696,12 +1698,12 @@
       {/if}
       <Field orientation="horizontal">
         <div class="flex flex-1 flex-col gap-1">
-          <FieldLabel for="operation-custom"
-            >{$t("menuPage.dialogs.operation.custom")}</FieldLabel
-          >
-          <FieldDescription
-            >{$t("menuPage.dialogs.operation.customHint")}</FieldDescription
-          >
+          <FieldLabel for="operation-custom">
+            {$t("menuPage.dialogs.operation.custom")}
+          </FieldLabel>
+          <FieldDescription>
+            {$t("menuPage.dialogs.operation.customHint")}
+          </FieldDescription>
         </div>
         <Switch
           id="operation-custom"
@@ -1711,9 +1713,9 @@
         />
       </Field>
       <Field>
-        <FieldLabel for="operation-code"
-          >{$t("menuPage.dialogs.operation.code")}</FieldLabel
-        >
+        <FieldLabel for="operation-code">
+          {$t("menuPage.dialogs.operation.code")}
+        </FieldLabel>
         <Input
           id="operation-code"
           bind:value={operationForm.code}
@@ -1725,9 +1727,9 @@
           pattern="^[a-z0-9_.-]+$"
           title={$t("menuPage.dialogs.operation.codePattern")}
         />
-        <FieldDescription
-          >{$t("menuPage.dialogs.operation.codeHint")}</FieldDescription
-        >
+        <FieldDescription>
+          {$t("menuPage.dialogs.operation.codeHint")}
+        </FieldDescription>
       </Field>
     </FieldGroup>
   </FormDialog>

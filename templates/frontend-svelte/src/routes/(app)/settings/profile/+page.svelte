@@ -121,12 +121,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("profilePage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <UnsavedChangesGuard
@@ -157,9 +157,9 @@
       <Card variant="plain" class="max-w-2xl">
         <CardHeader>
           <CardTitle>{$t("profilePage.profileTitle")}</CardTitle>
-          <CardDescription
-            >{$t("profilePage.profileDescription")}</CardDescription
-          >
+          <CardDescription>
+            {$t("profilePage.profileDescription")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -216,9 +216,9 @@
       <Card variant="plain" class="max-w-2xl">
         <CardHeader>
           <CardTitle>{$t("profilePage.securityTitle")}</CardTitle>
-          <CardDescription
-            >{$t("profilePage.securityDescription")}</CardDescription
-          >
+          <CardDescription>
+            {$t("profilePage.securityDescription")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -230,9 +230,9 @@
           >
             <FieldGroup>
               <Field>
-                <FieldLabel for="current-password"
-                  >{$t("profilePage.currentPassword")}</FieldLabel
-                >
+                <FieldLabel for="current-password">
+                  {$t("profilePage.currentPassword")}
+                </FieldLabel>
                 <PasswordInput
                   id="current-password"
                   bind:value={currentPassword}
@@ -243,9 +243,9 @@
                 />
               </Field>
               <Field>
-                <FieldLabel for="new-password"
-                  >{$t("profilePage.newPassword")}</FieldLabel
-                >
+                <FieldLabel for="new-password">
+                  {$t("profilePage.newPassword")}
+                </FieldLabel>
                 <PasswordInput
                   id="new-password"
                   bind:value={newPassword}
@@ -256,9 +256,9 @@
                 />
               </Field>
               <Field data-invalid={!!passwordError}>
-                <FieldLabel for="confirm-password"
-                  >{$t("profilePage.confirmPassword")}</FieldLabel
-                >
+                <FieldLabel for="confirm-password">
+                  {$t("profilePage.confirmPassword")}
+                </FieldLabel>
                 <PasswordInput
                   id="confirm-password"
                   bind:value={confirmPassword}

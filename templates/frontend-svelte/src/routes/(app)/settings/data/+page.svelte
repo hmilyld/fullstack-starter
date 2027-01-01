@@ -192,12 +192,12 @@
   }
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("dataPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader
@@ -217,9 +217,9 @@
             </div>
             <div>
               <CardTitle>{$t("dataPage.export.title")}</CardTitle>
-              <CardDescription
-                >{$t("dataPage.export.description")}</CardDescription
-              >
+              <CardDescription>
+                {$t("dataPage.export.description")}
+              </CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -247,9 +247,9 @@
             </div>
             <div>
               <CardTitle>{$t("dataPage.import.title")}</CardTitle>
-              <CardDescription
-                >{$t("dataPage.import.description")}</CardDescription
-              >
+              <CardDescription>
+                {$t("dataPage.import.description")}
+              </CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -276,9 +276,9 @@
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{$t("dataPage.exportDialog.title")}</DialogTitle>
-        <DialogDescription
-          >{$t("dataPage.exportDialog.description")}</DialogDescription
-        >
+        <DialogDescription>
+          {$t("dataPage.exportDialog.description")}
+        </DialogDescription>
       </DialogHeader>
       <div class="flex flex-col gap-3">
         <div class="flex items-center gap-2 rounded-xl border bg-muted/40 p-3">
@@ -288,9 +288,9 @@
           </span>
         </div>
         <Field>
-          <FieldLabel for="export-password"
-            >{$t("dataPage.exportDialog.password")}</FieldLabel
-          >
+          <FieldLabel for="export-password">
+            {$t("dataPage.exportDialog.password")}
+          </FieldLabel>
           <div class="flex items-center gap-2">
             <Input
               id="export-password"
@@ -312,9 +312,9 @@
         </Field>
       </div>
       <DialogFooter>
-        <Button onclick={closeExport}
-          >{$t("dataPage.exportDialog.saved")}</Button
-        >
+        <Button onclick={closeExport}>
+          {$t("dataPage.exportDialog.saved")}
+        </Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>
@@ -323,15 +323,15 @@
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{$t("dataPage.importDialog.title")}</DialogTitle>
-        <DialogDescription
-          >{$t("dataPage.importDialog.description")}</DialogDescription
-        >
+        <DialogDescription>
+          {$t("dataPage.importDialog.description")}
+        </DialogDescription>
       </DialogHeader>
       <div class="flex flex-col gap-4">
         <Field>
-          <FieldLabel for="import-file"
-            >{$t("dataPage.importDialog.file")}</FieldLabel
-          >
+          <FieldLabel for="import-file">
+            {$t("dataPage.importDialog.file")}
+          </FieldLabel>
           <Input
             id="import-file"
             name="import-file"
@@ -343,9 +343,9 @@
           />
         </Field>
         <Field>
-          <FieldLabel for="import-password"
-            >{$t("dataPage.importDialog.password")}</FieldLabel
-          >
+          <FieldLabel for="import-password">
+            {$t("dataPage.importDialog.password")}
+          </FieldLabel>
           <Input
             id="import-password"
             bind:value={importPassword}
@@ -354,9 +354,9 @@
             autocomplete="off"
             disabled={!!importJob}
           />
-          <FieldDescription
-            >{$t("dataPage.importDialog.passwordHint")}</FieldDescription
-          >
+          <FieldDescription>
+            {$t("dataPage.importDialog.passwordHint")}
+          </FieldDescription>
         </Field>
         {#if importJob}
           <div class="flex flex-col gap-2 rounded-xl border p-3">

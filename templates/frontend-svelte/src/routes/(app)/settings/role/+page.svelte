@@ -220,12 +220,12 @@
   const densityState = useTableDensity("roles")
 </script>
 
-<svelte:head
-  ><title
+<svelte:head>
+  <title
     >{$t("rolesPage.title")} · {siteConfig.config?.siteName?.trim() ||
       $t("pwa.defaultName")}</title
-  ></svelte:head
->
+  >
+</svelte:head>
 
 <div class="flex flex-col gap-(--page-gap)">
   <PageHeader
@@ -308,9 +308,9 @@
     >
       {#snippet emptyAction()}
         {#if debouncedSearch.value}
-          <Button variant="outline" onclick={() => urlState.setSearch("")}
-            >{$t("rolesPage.clearSearch")}</Button
-          >
+          <Button variant="outline" onclick={() => urlState.setSearch("")}>
+            {$t("rolesPage.clearSearch")}
+          </Button>
         {:else if auth.hasPermission("roles.create")}
           <Button onclick={handleAdd}>
             <Plus data-icon="inline-start" />
@@ -330,11 +330,11 @@
             {:else}
               <Badge variant="secondary">{$t("rolesPage.custom")}</Badge>
             {/if}
-            <Badge variant="secondary"
-              >{$t("rolesPage.permissionCount", {
+            <Badge variant="secondary">
+              {$t("rolesPage.permissionCount", {
                 count: row.permissions.length,
-              })}</Badge
-            >
+              })}
+            </Badge>
           {/snippet}
           {#snippet actions()}
             <RowActions actions={buildRoleActions(row)} />
@@ -368,9 +368,9 @@
                 onclick={() => handleEdit(row)}
               >
                 <Pencil />
-                <span class="sr-only"
-                  >{$t("rolesPage.editSrOnly", { name: roleLabel(row) })}</span
-                >
+                <span class="sr-only">
+                  {$t("rolesPage.editSrOnly", { name: roleLabel(row) })}
+                </span>
               </Button>
             {/if}
             <RowActions
@@ -412,9 +412,9 @@
           />
         </Field>
         <Field>
-          <FieldLabel for="role-desc"
-            >{$t("rolesPage.edit.description")}</FieldLabel
-          >
+          <FieldLabel for="role-desc">
+            {$t("rolesPage.edit.description")}
+          </FieldLabel>
           <Input
             id="role-desc"
             bind:value={editForm.description}
@@ -427,9 +427,9 @@
     </FieldGroup>
 
     <FieldSet class="mt-6 gap-3">
-      <FieldLegend variant="label" class="mb-0"
-        >{$t("rolesPage.edit.permissions")}</FieldLegend
-      >
+      <FieldLegend variant="label" class="mb-0">
+        {$t("rolesPage.edit.permissions")}
+      </FieldLegend>
       <RolePermissionPicker
         bind:value={editPermissions}
         {menuPermissions}
